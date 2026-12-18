@@ -161,6 +161,10 @@ input[type=number]{width:100%;background:#0d1024;border:1px solid var(--ln);bord
     <input type="text" id="cName" data-ph="c_name"><div style="height:6px"></div>
     <input type="url" id="cUrl" data-ph="c_url"><div style="height:6px"></div>
     <div class="row"><select id="cCat"></select><select id="cLang"><option value="de">Deutsch</option><option value="tr">Türkçe</option><option value="en">English</option></select><button id="cAdd" data-i="add"></button></div>
+    <label class="chk"><input type="checkbox" data-s="ownWords"><span data-i="ownWords"></span></label>
+    <label class="chk"><input type="checkbox" data-s="keepAsIs"><span data-i="keepAsIs"></span></label>
+    <label class="chk"><input type="checkbox" data-s="fixGrammar"><span data-i="fixGrammar"></span></label>
+    <p class="hint" data-i="txtmode_hint"></p>
     <ul class="list" id="customList"></ul>
     <label class="fld" data-i="text_t"></label>
     <input type="text" id="tTitle" data-ph="text_title_ph"><div style="height:6px"></div>
@@ -527,7 +531,7 @@ tagTopic:['Thema','Konu','Topic'],
 ownWords:['Thema in eigenen Worten zusammenfassen','Konuyu kendi sözcüklerimle özetle','Summarize the topic in her own words'],
 keepAsIs:['Thema unverändert lassen (nur Grammatikfehler korrigieren)','Konuyu olduğu gibi bırak (yalnızca dilbilgisi hatalarını düzelt)','Leave the topic unchanged (only fix grammar errors)'],
 fixGrammar:['Grammatikfehler korrigieren (Text geht an LanguageTool, mit API-Schlüssel an OpenAI)','Dilbilgisi hatalarını düzelt (metin LanguageTool\'a, API anahtarıyla OpenAI\'a gider)','Fix grammar errors (text goes to LanguageTool, or to OpenAI if a key is set)'],
-txtmode_hint:['Gilt für eigene Texte und YouTube-Transkripte. „Unverändert“ liest Aria Wort für Wort vor (bei langen Transkripten die ersten ca. 6000 Zeichen). Beide Optionen schließen sich gegenseitig aus; aus = wie bisher.','Kendi metinler ve YouTube transkriptleri için geçerlidir. „Olduğu gibi“ Aria kelimesi kelimesine okur (uzun transkriptlerde ilk yaklaşık 6000 karakter). İki seçenek birbirini dışlar; kapalı = eskisi gibi.','Applies to own texts and YouTube transcripts. “Unchanged” means Aria reads it word for word (first ~6000 characters of long transcripts). The two options exclude each other; off = as before.'],
+txtmode_hint:['Gilt für eigene Texte, YouTube-Transkripte, RSS-Meldungen und Google News. „Unverändert“ liest Aria den Text Wort für Wort vor (höchstens die ersten ca. 6000 Zeichen). Bei Google News gibt es nur die Schlagzeile. Beide Optionen schließen sich gegenseitig aus; aus = wie bisher.','Kendi metinler, YouTube transkriptleri, RSS haberleri ve Google Haberler için geçerlidir. „Olduğu gibi“ Aria metni kelimesi kelimesine okur (en fazla ilk yaklaşık 6000 karakter). Google Haberler yalnızca başlık verir. İki seçenek birbirini dışlar; kapalı = eskisi gibi.','Applies to own texts, YouTube transcripts, RSS items and Google News. “Unchanged” means Aria reads the text word for word (at most the first ~6000 characters). Google News only provides the headline. The two options exclude each other; off = as before.'],
 m_ownNoKey:['Ohne API-Schlüssel wählt Aria nur die wichtigsten Sätze aus; echtes Umformulieren braucht eine KI.','API anahtarı olmadan Aria yalnızca en önemli cümleleri seçer; gerçek yeniden ifade için yapay zeka gerekir.','Without an API key Aria only picks the key sentences; real rephrasing needs an AI.'],
 m_gfErr:['Grammatikprüfung nicht erreichbar – Text bleibt unverändert.','Dilbilgisi denetimine ulaşılamadı – metin değişmeden kalır.','Grammar check not reachable – text stays unchanged.'],
 m_gfNoTr:['Für Türkisch gibt es ohne API-Schlüssel keine Grammatikprüfung.','Türkçe için API anahtarı olmadan dilbilgisi denetimi yoktur.','For Turkish there is no grammar check without an API key.'],
@@ -1197,9 +1201,9 @@ async function translateText(ctx,text,from,to){
 function splitSentences(s){s=(s||'').replace(/\s+/g,' ').trim();if(!s)return[];return(s.replace(/(\d)\.(\d)/g,'$1§$2').match(/[^.!?]+[.!?]+/g)||[s]).map(x=>x.replace(/§/g,'.').trim()).filter(Boolean)}
 async function prepareTopic(ctx,raw,lang){
   if(raw.src==='yt'&&S.set.ytOn)return await prepareYt(ctx,raw,lang);
-  if(raw.src==='text'&&S.set.keepAsIs)return await prepareAsIs(ctx,raw,lang,raw.text);
-  if(raw.src==='text'&&S.set.ownWords&&!S.set.apiKey&&raw.text.length>500&&(!raw.lang||raw.lang===lang))
-    return{title:raw.title,text:exSummary(raw.text,lang,S.set.len==='long'?6:3).join(' ')||raw.text,src:'text',feedName:'',lang,audio:'',link:''};
+  if((raw.src==='text'||raw.src==='rss')&&S.set.keepAsIs)return await prepareAsIs(ctx,raw,lang,raw.text||'');
+  if((raw.src==='text'||raw.src==='rss')&&S.set.ownWords&&!S.set.apiKey&&(raw.text||'').length>500&&(!raw.lang||raw.lang===lang))
+    return{title:raw.title,text:exSummary(raw.text,lang,S.set.len==='long'?6:3).join(' ')||raw.text,src:raw.src,feedName:raw.feedName||'',lang,audio:'',link:raw.link||''};
   const base={title:raw.title,text:raw.text||'',src:topicSrc(raw),feedName:raw.feedName||'',lang,audio:raw.audio||'',link:raw.link||''};
   if(!S.set.autoTrans||!raw.lang||raw.lang===lang)return base;
   raw._tr=raw._tr||{};const ck=lang+S.set.len;if(raw._tr[ck])return{...raw._tr[ck],src:topicSrc(raw)};
@@ -1214,7 +1218,7 @@ const kwWords=(s,lang,preferCap)=>{const w=(s||'').match(/[A-Za-zÀ-ÿĞğŞşİ
 function tpl(kind,d){const L=PH[d.lang],st=S.set.talk==='debate'?'debate':'podcast';
   switch(kind){
   case'summary':{const title=(d.t.title||'').replace(/[.!?\s]+$/,'');const long=S.set.len==='long';
-    if(d.t.asis)return pick(L.asis.intro).replace('{title}',title)+' '+d.t.text;
+    if(d.t.asis)return pick(L.asis.intro).replace('{title}',title)+(d.t.text?' '+d.t.text:'')+(d.t.src==='rss'&&d.t.feedName?' '+L.src.replace('{src}',d.t.feedName):'');
     const sents=splitSentences(d.t.text).filter(s=>s.length>25&&s.toLowerCase()!==title.toLowerCase()).slice(0,d.t.src==='yt'?(long?6:3):(long?4:1));
     const intro=pick(d.t.src==='yt'?L.yt.intro:d.t.src==='wiki'?L.wiki.intro:d.t.src==='audio'?L.audioIntro:d.t.src==='podcast'?L.podIntro:L.intro[S.set.talk]||L.intro.podcast).replace('{title}',title).replace('{src}',d.t.feedName||'');
     const out=[intro];sents.forEach((s,i)=>out.push((S.set.varOn?pick(L.conn):L.conn[i%L.conn.length])+' '+s));
@@ -1254,7 +1258,7 @@ async function llmGen(ctx,kind,d){
   if(!r.ok)throw new Error('openai '+r.status);const j=await r.json();return(j.choices&&j.choices[0]&&j.choices[0].message.content||'').trim()}
 async function gen(ctx,kind,d){
   if(kind==='summary'&&d.t&&d.t.asis)return tpl(kind,d);
-  if(kind==='summary'&&S.set.ownWords&&!S.set.apiKey&&d.t&&(d.t.src==='text'||d.t.src==='yt'))toastOnce('m_ownNoKey');
+  if(kind==='summary'&&S.set.ownWords&&!S.set.apiKey&&d.t&&(d.t.src==='text'||d.t.src==='yt'||d.t.src==='rss'))toastOnce('m_ownNoKey');
   if(S.set.apiKey){try{const x=await llmGen(ctx,kind,d);if(x)return x}catch(e){if(e===CANCEL||e===SKIP||ctx.abort)throw e;toastOnce('m_aiErr')}}
   return tpl(kind,d)}
 /* Quiz (Lückentext) */
@@ -1368,6 +1372,7 @@ async function grammarFix(ctx,text,lang){
   GF.cache.set(key,out);return out}
 async function prepareAsIs(ctx,raw,lang,text){
   const key=lang+'|'+S.set.fixGrammar+'|'+(S.set.apiKey?'a':'l')+'|'+text.length;raw._as=raw._as||{};if(raw._as[key])return{...raw._as[key]};
+  text=text.slice(0,6000);
   const base={title:raw.title,text,src:topicSrc(raw),feedName:raw.feedName||'',lang,audio:'',link:raw.link||'',asis:true};
   if(raw.lang&&raw.lang!==lang&&S.set.autoTrans){
     try{base.title=await translateText(ctx,raw.title,raw.lang,lang);base.text=await translateText(ctx,text.slice(0,4000),raw.lang,lang)}
