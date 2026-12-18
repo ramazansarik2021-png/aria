@@ -165,6 +165,10 @@ input[type=number]{width:100%;background:#0d1024;border:1px solid var(--ln);bord
     <label class="fld" data-i="text_t"></label>
     <input type="text" id="tTitle" data-ph="text_title_ph"><div style="height:6px"></div>
     <textarea id="tBody" rows="4" data-ph="text_body_ph"></textarea>
+    <label class="chk"><input type="checkbox" data-s="ownWords"><span data-i="ownWords"></span></label>
+    <label class="chk"><input type="checkbox" data-s="keepAsIs"><span data-i="keepAsIs"></span></label>
+    <label class="chk"><input type="checkbox" data-s="fixGrammar"><span data-i="fixGrammar"></span></label>
+    <p class="hint" data-i="txtmode_hint"></p>
     <div class="row"><button id="textAdd" data-i="text_add"></button><button class="pri" id="textNow" data-i="text_now"></button></div>
     <p class="hint" data-i="text_hint"></p>
     <label class="fld" data-i="audio_t"></label>
@@ -291,6 +295,10 @@ input[type=number]{width:100%;background:#0d1024;border:1px solid var(--ln);bord
     <input type="url" id="ytUrl" data-ph="yt_url_ph"><div style="height:6px"></div>
     <input type="text" id="ytTitle" data-ph="yt_title_ph" maxlength="120"><div style="height:6px"></div>
     <textarea id="ytText" rows="5" data-ph="yt_text_ph"></textarea>
+    <label class="chk"><input type="checkbox" data-s="ownWords"><span data-i="ownWords"></span></label>
+    <label class="chk"><input type="checkbox" data-s="keepAsIs"><span data-i="keepAsIs"></span></label>
+    <label class="chk"><input type="checkbox" data-s="fixGrammar"><span data-i="fixGrammar"></span></label>
+    <p class="hint" data-i="txtmode_hint"></p>
     <label class="fld" data-i="ytMode"></label>
     <select data-s="ytMode"><option value="news" data-i="ym_news"></option><option value="sum" data-i="ym_sum"></option><option value="pres" data-i="ym_pres"></option></select>
     <label class="chk"><input type="checkbox" data-s="ytPres"><span data-i="ytPres"></span></label>
@@ -516,6 +524,13 @@ m_langSwitch:['Sprache erkannt:','Dil algılandı:','Language detected:'],
 m_confirmReset:['Alle Einstellungen, Feeds, Logo und Glossar löschen?','Tüm ayarlar, akışlar, logo ve sözlük silinsin mi?','Delete all settings, feeds, logo and glossary?'],
 m_noAudio:['Erst eine Audiodatei wählen.','Önce bir ses dosyası seçin.','Pick an audio file first.'],
 tagTopic:['Thema','Konu','Topic'],
+ownWords:['Thema in eigenen Worten zusammenfassen','Konuyu kendi sözcüklerimle özetle','Summarize the topic in her own words'],
+keepAsIs:['Thema unverändert lassen (nur Grammatikfehler korrigieren)','Konuyu olduğu gibi bırak (yalnızca dilbilgisi hatalarını düzelt)','Leave the topic unchanged (only fix grammar errors)'],
+fixGrammar:['Grammatikfehler korrigieren (Text geht an LanguageTool, mit API-Schlüssel an OpenAI)','Dilbilgisi hatalarını düzelt (metin LanguageTool\'a, API anahtarıyla OpenAI\'a gider)','Fix grammar errors (text goes to LanguageTool, or to OpenAI if a key is set)'],
+txtmode_hint:['Gilt für eigene Texte und YouTube-Transkripte. „Unverändert“ liest Aria Wort für Wort vor (bei langen Transkripten die ersten ca. 6000 Zeichen). Beide Optionen schließen sich gegenseitig aus; aus = wie bisher.','Kendi metinler ve YouTube transkriptleri için geçerlidir. „Olduğu gibi“ Aria kelimesi kelimesine okur (uzun transkriptlerde ilk yaklaşık 6000 karakter). İki seçenek birbirini dışlar; kapalı = eskisi gibi.','Applies to own texts and YouTube transcripts. “Unchanged” means Aria reads it word for word (first ~6000 characters of long transcripts). The two options exclude each other; off = as before.'],
+m_ownNoKey:['Ohne API-Schlüssel wählt Aria nur die wichtigsten Sätze aus; echtes Umformulieren braucht eine KI.','API anahtarı olmadan Aria yalnızca en önemli cümleleri seçer; gerçek yeniden ifade için yapay zeka gerekir.','Without an API key Aria only picks the key sentences; real rephrasing needs an AI.'],
+m_gfErr:['Grammatikprüfung nicht erreichbar – Text bleibt unverändert.','Dilbilgisi denetimine ulaşılamadı – metin değişmeden kalır.','Grammar check not reachable – text stays unchanged.'],
+m_gfNoTr:['Für Türkisch gibt es ohne API-Schlüssel keine Grammatikprüfung.','Türkçe için API anahtarı olmadan dilbilgisi denetimi yoktur.','For Turkish there is no grammar check without an API key.'],
 sec_yt:['YouTube-Video','YouTube videosu','YouTube video'],ytShort:['YouTube','YouTube','YouTube'],
 ytOn:['YouTube-Funktionen aktiv (Hauptschalter)','YouTube işlevleri etkin (ana anahtar)','YouTube features on (master switch)'],
 yt_hint:['YouTube gibt Webseiten das Transkript nicht frei. So geht es: Video öffnen, unter dem Video „Transkript anzeigen“, Text kopieren und unten einfügen. Aria fasst es zusammen, präsentiert es oder moderiert es als Nachricht.','YouTube transkripti web sitelerine vermez. Şöyle yapın: videoyu açın, videonun altında „Transkripti göster“, metni kopyalayıp aşağıya yapıştırın. Aria özetler, sunar veya haber olarak sunar.','YouTube does not give websites the transcript. Do this: open the video, click “Show transcript” below it, copy the text and paste it below. Aria summarizes it, presents it or hosts it as a news item.'],
@@ -673,6 +688,7 @@ de:{langName:'German',
   nameHi:['Schön, dass du dabei bist, {name}!'],empPos:['Das freut mich zu hören.','Schön, dass du das so positiv siehst.'],empNeg:['Das kann ich gut nachvollziehen.','Ja, das ist wirklich ein ernstes Thema.'],
   nameAck:['Danke dir, {name}.','Gut gesagt, {name}.'],callback:['Übrigens, das passt zu dem, was du vorhin über „{kw}“ gesagt hast.','Das erinnert mich an deinen Gedanken von vorhin zu „{kw}“.'],laugh:['Haha,','Ha, ha,'],hes:['also,','na ja,','sagen wir so:']},
  yt:{intro:['Heute aus YouTube: das Video „{title}“.','Ich habe ein Video mitgebracht: „{title}“.','Ein Blick auf ein YouTube-Video: „{title}“.'],presIntro:['Ich präsentiere euch „{title}“ in {n} Folien.','Hier die Präsentation zu „{title}“, {n} Folien lang.'],next:['Weiter zum nächsten Punkt.','Der nächste Punkt.','Kommen wir zum Nächsten.'],presEnd:['Das war die Präsentation.','Damit sind wir am Ende der Präsentation.'],slide:'Punkt'},
+ asis:{intro:['Ich lese das Thema vor: {title}.','Hier das Thema im Wortlaut: {title}.','Zum Thema „{title}“, so wie es geschrieben steht:']},
  wiki:{intro:['Heute aus Wikipedia: {title}.','Ein Blick ins Lexikon: {title}.','Aus der Wikipedia: {title}.'],src:['So steht es bei Wikipedia.','Das stammt aus der Wikipedia.'],ctx:['Zur Einordnung, laut Wikipedia: {fact}','Wissenswert dazu, laut Wikipedia: {fact}','Ein Hintergrund aus der Wikipedia: {fact}'],q:'Wissensfrage aus Wikipedia! Ergänze die Lücke: {s}'},
  podIntro:['Heute aus dem Podcast {src}: die Folge „{title}“.','Wir haben eine neue Podcast-Folge im Programm: „{title}“ von {src}.'],
  pod:{intro:['Willkommen bei {show}, Folge {n}: {title}. Ich bin Aria.'],intro2:['Willkommen bei {show}, Folge {n}. Ich bin Aria.'],outro:['Das war {show}, Folge {n}. Danke fürs Zuhören und bis zur nächsten Folge!'],introCh:'Intro',outroCh:'Outro',
@@ -706,6 +722,7 @@ tr:{langName:'Turkish',
   nameHi:['Aramızda olman çok güzel, {name}!'],empPos:['Bunu duymak beni sevindirdi.','Konuya bu kadar olumlu bakman güzel.'],empNeg:['Bunu çok iyi anlıyorum.','Evet, gerçekten ciddi bir konu.'],
   nameAck:['Sağ ol {name}.','Güzel söyledin {name}.'],callback:['Bu arada, bu az önce “{kw}” hakkında söylediklerinle de örtüşüyor.','Bu bana “{kw}” konusundaki düşüncelerini hatırlattı.'],laugh:['Haha,','Ha ha,'],hes:['yani,','şöyle diyelim:']},
  yt:{intro:['Bugün YouTube\'dan: “{title}” videosu.','Getirdiğim bir video var: “{title}”.','Bir YouTube videosuna bakalım: “{title}”.'],presIntro:['“{title}” konusunu {n} slaytta sunuyorum.','İşte “{title}” sunumu, {n} slayt.'],next:['Sonraki noktaya geçelim.','Sıradaki nokta.','Sıradakine geçelim.'],presEnd:['Sunum bu kadardı.','Sunumun sonuna geldik.'],slide:'Nokta'},
+ asis:{intro:['Konuyu okuyorum: {title}.','İşte konu olduğu gibi: {title}.','“{title}” konusu, yazıldığı gibi:']},
  wiki:{intro:['Bugün Vikipedi\'den: {title}.','Ansiklopediye bir bakış: {title}.','Vikipedi\'den: {title}.'],src:['Vikipedi\'de böyle yazıyor.','Bu bilgi Vikipedi\'den.'],ctx:['Bağlam için, Vikipedi\'ye göre: {fact}','Bilinmesi gereken, Vikipedi\'ye göre: {fact}','Vikipedi\'den bir arka plan bilgisi: {fact}'],q:'Vikipedi\'den bilgi sorusu! Boşluğu doldurun: {s}'},
  podIntro:['Bugün {src} podcastinden: “{title}” bölümü.','Programda yeni bir podcast bölümü var: {src} yayınından “{title}”.'],
  pod:{intro:['{show} programına hoş geldiniz, {n}. bölüm: {title}. Ben Aria.'],intro2:['{show} programına hoş geldiniz, {n}. bölüm. Ben Aria.'],outro:['Bu, {show} programının {n}. bölümüydü. Dinlediğiniz için teşekkürler, bir sonraki bölümde görüşmek üzere!'],introCh:'Giriş',outroCh:'Kapanış',
@@ -739,6 +756,7 @@ en:{langName:'English',
   nameHi:['Great to have you here, {name}!'],empPos:['I am glad to hear that.','Nice that you see it so positively.'],empNeg:['I can well understand that.','Yes, this really is a serious topic.'],
   nameAck:['Thanks, {name}.','Well said, {name}.'],callback:['By the way, that fits what you said earlier about “{kw}”.','That reminds me of your earlier thought on “{kw}”.'],laugh:['Haha,','Ha ha,'],hes:['well,','let us say,']},
  yt:{intro:['Today from YouTube: the video “{title}”.','I brought a video along: “{title}”.','A look at a YouTube video: “{title}”.'],presIntro:['I present “{title}” in {n} slides.','Here is the presentation on “{title}”, {n} slides long.'],next:['On to the next point.','The next point.','Let us move on.'],presEnd:['That was the presentation.','That brings us to the end of the presentation.'],slide:'Point'},
+ asis:{intro:['I will read the topic: {title}.','Here is the topic verbatim: {title}.','On “{title}”, exactly as written:']},
  wiki:{intro:['Today from Wikipedia: {title}.','A look into the encyclopedia: {title}.','From Wikipedia: {title}.'],src:['That is what Wikipedia says.','This comes from Wikipedia.'],ctx:['For context, according to Wikipedia: {fact}','Worth knowing, according to Wikipedia: {fact}','Some background from Wikipedia: {fact}'],q:'Knowledge question from Wikipedia! Fill in the gap: {s}'},
  podIntro:['Today from the podcast {src}: the episode “{title}”.','We have a new podcast episode on the program: “{title}” from {src}.'],
  pod:{intro:['Welcome to {show}, episode {n}: {title}. I am Aria.'],intro2:['Welcome to {show}, episode {n}. I am Aria.'],outro:['That was {show}, episode {n}. Thanks for listening, and see you next episode!'],introCh:'Intro',outroCh:'Outro',
@@ -810,7 +828,7 @@ en:[{title:'Cities expand bike lanes to ease traffic',text:'Several cities are p
 const DEF={lang:'de',mix:false,reactMs:1500,voice:{de:'',tr:'',en:''},pitch:1.05,rate:1,natural:true,autoTrans:true,mic:true,
  talk:'podcast',greet:'casual',len:'short',greetNew:true,stepSummary:true,stepQuestion:true,stepReact:true,stepClosing:true,auto:true,loop:true,countdown:5,closing:'C',
  filter:'',glossary:'',apiKey:'',apiModel:'gpt-4o-mini',logoText:'ARIA TV',showLower:true,showCaps:true,cat:'all',feedId:'',theme:'neon',ambient:false,ambStyle:'pad',ambVol:.3,
- varOn:true,varFill:40,gnOn:true,gnQuery:'',gnWhen:'any',ytOn:true,ytMode:'sum',ytPres:true,ytEmbed:false,ytAi:true,wikiOn:true,wikiCtx:true,wikiQuiz:true,wikiQuery:'',humOn:true,humGaze:true,humBreath:true,humListen:true,humProsody:true,humTalk:true,userName:'',
+ varOn:true,varFill:40,gnOn:true,gnQuery:'',gnWhen:'any',ownWords:false,keepAsIs:false,fixGrammar:true,ytOn:true,ytMode:'sum',ytPres:true,ytEmbed:false,ytAi:true,wikiOn:true,wikiCtx:true,wikiQuiz:true,wikiQuery:'',humOn:true,humGaze:true,humBreath:true,humListen:true,humProsody:true,humTalk:true,userName:'',
  bgOn:true,bgAutoMini:false,podOn:false,podFeedOn:true,podSnippet:45,podStart:0,podEp:true,podShow:'Aria Talk',podTitle:'',podNum:1,
  miniOn:true,pollOn:false,pollEvery:1,pollSec:15,scoreOn:true,quizBtns:true,quizInter:false,score:{pts:0,right:0,total:0,streak:0,best:0},
  avOn:true,avHair:'brown',avStyle:'long',avPhones:'violet',avOutfit:'dark',
@@ -1179,6 +1197,9 @@ async function translateText(ctx,text,from,to){
 function splitSentences(s){s=(s||'').replace(/\s+/g,' ').trim();if(!s)return[];return(s.replace(/(\d)\.(\d)/g,'$1§$2').match(/[^.!?]+[.!?]+/g)||[s]).map(x=>x.replace(/§/g,'.').trim()).filter(Boolean)}
 async function prepareTopic(ctx,raw,lang){
   if(raw.src==='yt'&&S.set.ytOn)return await prepareYt(ctx,raw,lang);
+  if(raw.src==='text'&&S.set.keepAsIs)return await prepareAsIs(ctx,raw,lang,raw.text);
+  if(raw.src==='text'&&S.set.ownWords&&!S.set.apiKey&&raw.text.length>500&&(!raw.lang||raw.lang===lang))
+    return{title:raw.title,text:exSummary(raw.text,lang,S.set.len==='long'?6:3).join(' ')||raw.text,src:'text',feedName:'',lang,audio:'',link:''};
   const base={title:raw.title,text:raw.text||'',src:topicSrc(raw),feedName:raw.feedName||'',lang,audio:raw.audio||'',link:raw.link||''};
   if(!S.set.autoTrans||!raw.lang||raw.lang===lang)return base;
   raw._tr=raw._tr||{};const ck=lang+S.set.len;if(raw._tr[ck])return{...raw._tr[ck],src:topicSrc(raw)};
@@ -1193,6 +1214,7 @@ const kwWords=(s,lang,preferCap)=>{const w=(s||'').match(/[A-Za-zÀ-ÿĞğŞşİ
 function tpl(kind,d){const L=PH[d.lang],st=S.set.talk==='debate'?'debate':'podcast';
   switch(kind){
   case'summary':{const title=(d.t.title||'').replace(/[.!?\s]+$/,'');const long=S.set.len==='long';
+    if(d.t.asis)return pick(L.asis.intro).replace('{title}',title)+' '+d.t.text;
     const sents=splitSentences(d.t.text).filter(s=>s.length>25&&s.toLowerCase()!==title.toLowerCase()).slice(0,d.t.src==='yt'?(long?6:3):(long?4:1));
     const intro=pick(d.t.src==='yt'?L.yt.intro:d.t.src==='wiki'?L.wiki.intro:d.t.src==='audio'?L.audioIntro:d.t.src==='podcast'?L.podIntro:L.intro[S.set.talk]||L.intro.podcast).replace('{title}',title).replace('{src}',d.t.feedName||'');
     const out=[intro];sents.forEach((s,i)=>out.push((S.set.varOn?pick(L.conn):L.conn[i%L.conn.length])+' '+s));
@@ -1231,6 +1253,8 @@ async function llmGen(ctx,kind,d){
     body:JSON.stringify({model:set.apiModel,temperature:.8,max_tokens:260,messages:[{role:'system',content:sys},{role:'user',content:user}]})}));
   if(!r.ok)throw new Error('openai '+r.status);const j=await r.json();return(j.choices&&j.choices[0]&&j.choices[0].message.content||'').trim()}
 async function gen(ctx,kind,d){
+  if(kind==='summary'&&d.t&&d.t.asis)return tpl(kind,d);
+  if(kind==='summary'&&S.set.ownWords&&!S.set.apiKey&&d.t&&(d.t.src==='text'||d.t.src==='yt'))toastOnce('m_ownNoKey');
   if(S.set.apiKey){try{const x=await llmGen(ctx,kind,d);if(x)return x}catch(e){if(e===CANCEL||e===SKIP||ctx.abort)throw e;toastOnce('m_aiErr')}}
   return tpl(kind,d)}
 /* Quiz (Lückentext) */
@@ -1325,6 +1349,32 @@ async function wkQuizFor(ctx,tp,lang){
   if(!w)return null;const q=wkQuiz(w.text,w.title,lang);if(!q||!q.display.includes('___'))return null;
   const qt={title:w.title,text:w.text};q.opts=makeOptions(q,qt,lang);q.wiki=w;return q}
 
+/* ============================== Text unverändert / Grammatik ============================== */
+const GF={cache:new Map()},LTL={de:'de-DE',en:'en-US'};
+async function grammarFix(ctx,text,lang){
+  if(!S.set.fixGrammar||!text)return text;
+  const key=lang+'|'+(S.set.apiKey?'a':'l')+'|'+text;if(GF.cache.has(key))return GF.cache.get(key);let out=text;
+  try{
+    if(S.set.apiKey){const x=await ytLlm(ctx,`You are a proofreader. Correct ONLY clear grammar errors (case, agreement, verb forms, wrong articles) in this ${PH[lang].langName} text. Do NOT change wording, style, names, numbers, order or length. Do not add or remove sentences. Return ONLY the corrected text.`,text.slice(0,8000),Math.min(4000,Math.ceil(text.length/2)+300));
+      if(x&&Math.abs(x.length-text.length)<=text.length*.15+20)out=x+text.slice(8000)}
+    else if(LTL[lang]){
+      const r=await guard(ctx,fetch('https://api.languagetool.org/v2/check',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'language='+LTL[lang]+'&text='+encodeURIComponent(text.slice(0,18000))}));
+      if(!r.ok)throw new Error('lt '+r.status);const j=await r.json();
+      const ms=(j.matches||[]).filter(m=>m.replacements&&m.replacements.length&&m.rule&&m.rule.category&&['GRAMMAR','CASING'].includes(m.rule.category.id)).sort((a,b)=>b.offset-a.offset);
+      let s=text.slice(0,18000),lim=Infinity;for(const m of ms){if(m.offset+m.length>lim)continue;s=s.slice(0,m.offset)+m.replacements[0].value+s.slice(m.offset+m.length);lim=m.offset}
+      out=s+text.slice(18000)}
+    else toastOnce('m_gfNoTr')
+  }catch(e){if(e===CANCEL||e===SKIP||ctx.abort)throw e;toastOnce('m_gfErr')}
+  GF.cache.set(key,out);return out}
+async function prepareAsIs(ctx,raw,lang,text){
+  const key=lang+'|'+S.set.fixGrammar+'|'+(S.set.apiKey?'a':'l')+'|'+text.length;raw._as=raw._as||{};if(raw._as[key])return{...raw._as[key]};
+  const base={title:raw.title,text,src:topicSrc(raw),feedName:raw.feedName||'',lang,audio:'',link:raw.link||'',asis:true};
+  if(raw.lang&&raw.lang!==lang&&S.set.autoTrans){
+    try{base.title=await translateText(ctx,raw.title,raw.lang,lang);base.text=await translateText(ctx,text.slice(0,4000),raw.lang,lang)}
+    catch(e){if(e===CANCEL||e===SKIP||ctx.abort)throw e;toastOnce('m_trErr')}}
+  else base.text=await grammarFix(ctx,text,lang);
+  raw._as[key]=base;return{...base}}
+
 /* ============================== YouTube ============================== */
 const YT={cur:null,shown:''};
 function ytId(u){const m=(u||'').trim().match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/))([A-Za-z0-9_-]{11})/);return m?m[1]:''}
@@ -1357,6 +1407,7 @@ async function ytSummary(ctx,raw,lang,n){
   raw._sum[key]=out;return out}
 const ytModeOf=raw=>(raw.mode==='pres'&&!S.set.ytPres)?'sum':(raw.mode||'sum');
 async function prepareYt(ctx,raw,lang){
+  if(S.set.keepAsIs){const b=await prepareAsIs(ctx,raw,lang,(raw.full||'').slice(0,6000));b.src='yt';b.feedName=raw.feedName||'YouTube';b.yt=raw.yt;b.link=raw.link||'';b.mode='sum';return b}
   const mode=ytModeOf(raw),long=S.set.len==='long',key=lang+mode+long+ytAiOk();raw._pp=raw._pp||{};if(raw._pp[key])return{...raw._pp[key]};
   const base={title:raw.title,text:'',src:'yt',feedName:raw.feedName||'YouTube',lang,audio:'',link:raw.link||'',yt:raw.yt,mode};
   let sum;
@@ -1541,7 +1592,7 @@ function renderCustomFeeds(){const ul=$('#customList');ul.textContent='';
     b.onclick=e=>{e.stopPropagation();S.customFeeds=S.customFeeds.filter(x=>x.id!==f.id);save();renderFeedSelectors();renderCustomFeeds()};li.appendChild(s);li.appendChild(b);li.onclick=()=>{S.set.feedId=f.id;S.set.cat='all';save();renderFeedSelectors()};ul.appendChild(li)})}
 function syncOutputs(){$$('[data-o]').forEach(o=>{const k=o.dataset.o,v=S.set[k];o.textContent=k==='reactMs'?(v/1000).toFixed(1)+' s':(k==='countdown'||k==='pollSec'||k==='podSnippet'||k==='podStart')?v+' s':(+v).toFixed(2)})}
 function syncUI(){$$('[data-s]').forEach(e=>{const v=S.set[e.dataset.s];if(e.type==='checkbox')e.checked=!!v;else e.value=v});syncOutputs();updateLogo();applyTheme();ttsUI();applyFeatures();$$('[data-tog]').forEach(b=>b.classList.toggle('on',!!S.set[b.dataset.tog]));$('#lower').classList.toggle('nobar',!(S.set.showLower&&R.running));$('#mixBtn').classList.toggle('on',S.set.mix)}
-$$('[data-s]').forEach(e=>{const h=()=>{const k=e.dataset.s;S.set[k]=e.type==='checkbox'?e.checked:e.type==='range'?+e.value:e.value;save();syncOutputs();
+$$('[data-s]').forEach(e=>{const h=()=>{const k=e.dataset.s;S.set[k]=e.type==='checkbox'?e.checked:e.type==='range'?+e.value:e.value;if(k==='ownWords'&&S.set.ownWords)S.set.keepAsIs=false;if(k==='keepAsIs'&&S.set.keepAsIs)S.set.ownWords=false;save();syncOutputs();if(k==='ownWords'||k==='keepAsIs')syncUI();
   if(k==='mix')$('#mixBtn').classList.toggle('on',S.set.mix);if(k==='logoText')updateLogo();if(k==='theme')applyTheme();if(/^(tts|azure)/.test(k)){toastKeys.delete('tfazure');toastKeys.delete('tfpiper')}if(k==='ttsEngine')fillTtsVoices();if(k==='gnOn'||k==='gnQuery'||k==='gnWhen')renderFeedSelectors();applyFeatures();if(k==='brkOn'||k==='brkFeedId'){BRK.sig='';loadBreaking(true)}if(k==='ttsOn'||k==='ttsEngine')ttsUI();if(k==='ambient'||k==='ambVol'||k==='ambStyle')ambSync();if(k==='showLower'&&R.running)$('#lower').classList.toggle('nobar',!S.set.showLower);if(k==='showCaps'&&!S.set.showCaps)setCaption('')};
   e.addEventListener(e.type==='range'||e.type==='text'||e.tagName==='TEXTAREA'||e.type==='password'?'input':'change',h)});
 $$('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
