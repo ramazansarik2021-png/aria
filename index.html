@@ -113,7 +113,7 @@ input[type=number]{width:100%;background:#0d1024;border:1px solid var(--ln);bord
     <button data-lang="de">DE</button><button data-lang="tr">TR</button><button data-lang="en">EN</button>
     <button id="mixBtn" data-i="mixShort" data-t="mix"></button>
     <button id="ttsBtn" data-i="ttsShort" data-t="ttsBtnTip"></button>
-    <button data-tog="coOn" data-i="coShort"></button><button data-tog="sfxOn" data-i="sfxShort"></button><button data-tog="brkOn" data-i="brkShort"></button><button data-tog="pollOn" data-i="pollShort"></button><button data-tog="scoreOn" data-i="scoreShort"></button><button data-tog="podOn" data-i="podShort"></button><button data-tog="humOn" data-i="humShort"></button><button data-tog="varOn" data-i="varShort"></button><button data-tog="bgOn" data-i="bgShort"></button><button id="pipBtn" data-i="pipShort" data-t="pipTip"></button>
+    <button data-tog="coOn" data-i="coShort"></button><button data-tog="sfxOn" data-i="sfxShort"></button><button data-tog="brkOn" data-i="brkShort"></button><button data-tog="pollOn" data-i="pollShort"></button><button data-tog="scoreOn" data-i="scoreShort"></button><button data-tog="podOn" data-i="podShort"></button><button data-tog="humOn" data-i="humShort"></button><button data-tog="varOn" data-i="varShort"></button><button data-tog="gnOn" data-i="gnShort"></button><button data-tog="bgOn" data-i="bgShort"></button><button id="pipBtn" data-i="pipShort" data-t="pipTip"></button>
     <button id="cinemaBtn" data-i="cinema"></button>
   </div>
 </header>
@@ -277,6 +277,14 @@ input[type=number]{width:100%;background:#0d1024;border:1px solid var(--ln);bord
     <label class="chk"><input type="checkbox" data-s="quizInter"><span data-i="quizInter"></span></label>
     <div class="row"><button id="scoreReset" data-i="scoreReset"></button></div>
     <p class="hint" data-i="quiz_hint"></p>
+  </div></details>
+
+  <details class="sec"><summary data-i="sec_gn"></summary><div class="bd">
+    <label class="chk"><input type="checkbox" data-s="gnOn"><span data-i="gnOn"></span></label>
+    <p class="hint" data-i="gn_hint"></p>
+    <input type="text" data-s="gnQuery" data-ph="gn_q_ph" maxlength="80"><div style="height:6px"></div>
+    <div class="row"><select data-s="gnWhen"><option value="any" data-i="gw_any"></option><option value="1h" data-i="gw_1h"></option><option value="1d" data-i="gw_1d"></option><option value="7d" data-i="gw_7d"></option></select>
+    <button class="pri" id="gnGo" data-i="gnGo"></button></div>
   </div></details>
 
   <details class="sec"><summary data-i="sec_var"></summary><div class="bd">
@@ -479,6 +487,12 @@ m_langSwitch:['Sprache erkannt:','Dil algılandı:','Language detected:'],
 m_confirmReset:['Alle Einstellungen, Feeds, Logo und Glossar löschen?','Tüm ayarlar, akışlar, logo ve sözlük silinsin mi?','Delete all settings, feeds, logo and glossary?'],
 m_noAudio:['Erst eine Audiodatei wählen.','Önce bir ses dosyası seçin.','Pick an audio file first.'],
 tagTopic:['Thema','Konu','Topic'],
+sec_gn:['Google News','Google Haberler','Google News'],gnShort:['Google News','Google Haberler','Google News'],
+gnOn:['Google News als Quelle anbieten','Google Haberler\'i kaynak olarak sun','Offer Google News as a source'],
+gn_hint:['Fügt Top-Meldungen und Themen-Feeds in allen drei Sprachen zur Quellenliste hinzu und erlaubt die Suche nach einem Begriff. Aria liest die Schlagzeile und die Quelle; den Artikeltext liefert Google News nicht.','Üç dilde öne çıkan haberleri ve konu akışlarını kaynak listesine ekler, bir terimle arama sağlar. Aria başlığı ve kaynağı okur; makale metnini Google Haberler vermez.','Adds top stories and topic feeds in all three languages to the source list and allows searching for a term. Aria reads the headline and the outlet; Google News does not provide the article text.'],
+gn_q_ph:['Suchbegriff, z. B. Klimagipfel','Arama terimi, örn. iklim zirvesi','Search term, e.g. climate summit'],
+gw_any:['Beliebiger Zeitraum','Herhangi bir süre','Any time'],gw_1h:['Letzte Stunde','Son 1 saat','Past hour'],gw_1d:['Letzte 24 Stunden','Son 24 saat','Past 24 hours'],gw_7d:['Letzte 7 Tage','Son 7 gün','Past 7 days'],
+gnGo:['Suchen & starten','Ara ve başlat','Search & start'],m_gnQuery:['Bitte zuerst einen Suchbegriff eingeben.','Lütfen önce bir arama terimi girin.','Please enter a search term first.'],m_gnOff:['Google News ist ausgeschaltet.','Google Haberler kapalı.','Google News is switched off.'],
 sec_var:['Abwechslung','Çeşitlilik','Variety'],varShort:['Abwechslung','Çeşitlilik','Variety'],
 varOn:['Mehr Abwechslung in der Sprache','Konuşmada daha fazla çeşitlilik','More variety in speech'],
 var_hint:['Aria merkt sich, was sie gesagt hat, und wiederholt Formulierungen erst, wenn alle anderen dran waren. Aus = wie vorher.','Aria söylediklerini hatırlar ve diğer tüm ifadeler kullanılmadan aynısını tekrarlamaz. Kapalı = eskisi gibi.','Aria remembers what she said and repeats a phrase only after all others were used. Off = as before.'],
@@ -740,7 +754,7 @@ en:[{title:'Cities expand bike lanes to ease traffic',text:'Several cities are p
 const DEF={lang:'de',mix:false,reactMs:1500,voice:{de:'',tr:'',en:''},pitch:1.05,rate:1,natural:true,autoTrans:true,mic:true,
  talk:'podcast',greet:'casual',len:'short',greetNew:true,stepSummary:true,stepQuestion:true,stepReact:true,stepClosing:true,auto:true,loop:true,countdown:5,closing:'C',
  filter:'',glossary:'',apiKey:'',apiModel:'gpt-4o-mini',logoText:'ARIA TV',showLower:true,showCaps:true,cat:'all',feedId:'',theme:'neon',ambient:false,ambStyle:'pad',ambVol:.3,
- varOn:true,varFill:40,humOn:true,humGaze:true,humBreath:true,humListen:true,humProsody:true,humTalk:true,userName:'',
+ varOn:true,varFill:40,gnOn:true,gnQuery:'',gnWhen:'any',humOn:true,humGaze:true,humBreath:true,humListen:true,humProsody:true,humTalk:true,userName:'',
  bgOn:true,bgAutoMini:false,podOn:false,podFeedOn:true,podSnippet:45,podStart:0,podEp:true,podShow:'Aria Talk',podTitle:'',podNum:1,
  miniOn:true,pollOn:false,pollEvery:1,pollSec:15,scoreOn:true,quizBtns:true,quizInter:false,score:{pts:0,right:0,total:0,streak:0,best:0},
  avOn:true,avHair:'brown',avStyle:'long',avPhones:'violet',avOutfit:'dark',
@@ -1054,7 +1068,19 @@ async function fetchFeed(url,ms=9000){
     if(j.status==='ok'&&j.items&&j.items.length)return j.items.slice(0,40).map(i=>({title:plain(i.title),text:plain(i.description||i.content),link:i.link||'',audio:(i.enclosure&&i.enclosure.link)||''})).filter(i=>i.title)}catch{}
   throw new Error('feed')}
 function filterWords(){return S.set.filter.split(/[\n,]/).map(s=>s.trim().toLowerCase()).filter(Boolean)}
-function allFeeds(){return[...FEEDS,...S.customFeeds]}
+const GNP={de:'hl=de&gl=DE&ceid=DE:de',tr:'hl=tr&gl=TR&ceid=TR:tr',en:'hl=en-US&gl=US&ceid=US:en'};
+const GNT=[['top','general',''],['world','general','WORLD'],['biz','economy','BUSINESS'],['tech','science','TECHNOLOGY'],['sci','science','SCIENCE'],['sport','sport','SPORTS'],['health','health','HEALTH'],['ent','entertainment','ENTERTAINMENT']];
+const GNN={de:{top:'Top-Meldungen',world:'Welt',biz:'Wirtschaft',tech:'Technik',sci:'Wissenschaft',sport:'Sport',health:'Gesundheit',ent:'Unterhaltung'},
+ tr:{top:'Öne çıkanlar',world:'Dünya',biz:'Ekonomi',tech:'Teknoloji',sci:'Bilim',sport:'Spor',health:'Sağlık',ent:'Eğlence'},
+ en:{top:'Top stories',world:'World',biz:'Business',tech:'Technology',sci:'Science',sport:'Sports',health:'Health',ent:'Entertainment'}};
+const GNW={'1h':' when:1h','1d':' when:1d','7d':' when:7d'};
+function gnSearchUrl(q,lang,when){return 'https://news.google.com/rss/search?q='+encodeURIComponent(q.trim()+(GNW[when]||''))+'&'+GNP[lang]}
+function gnFeeds(){const out=[];
+  for(const lg of ['de','tr','en'])for(const [k,c,tp] of GNT)out.push({id:'gn-'+lg+'-'+k,n:'Google News – '+GNN[lg][k],c,l:lg,gn:1,u:tp?'https://news.google.com/rss/headlines/section/topic/'+tp+'?'+GNP[lg]:'https://news.google.com/rss?'+GNP[lg]});
+  const q=(S.set.gnQuery||'').trim(),lg=S.set.lang;
+  out.push({id:'gn-search',n:'Google News – '+(q?'„'+q+'“':'Suche'),c:'general',l:lg,gn:1,u:q?gnSearchUrl(q,lg,S.set.gnWhen):'https://news.google.com/rss?'+GNP[lg]});
+  return out}
+function allFeeds(){return[...FEEDS,...(S.set.gnOn?gnFeeds():[]),...S.customFeeds]}
 function currentFeed(){const a=allFeeds();return a.find(f=>f.id===S.set.feedId)||a.find(f=>f.l===S.set.lang&&f.c==='general')||a[0]}
 async function loadFeed(feed){
   toast(t('m_loading'),8000);let items;
@@ -1062,7 +1088,8 @@ async function loadFeed(feed){
   else{try{items=await fetchFeed(feed.u)}catch{toast(t('m_feedErr'));items=DEMO[feed.l].map(d=>({...d,link:''}))}}
   const fw=filterWords();
   items=items.filter(i=>!fw.some(w=>(i.title+' '+i.text).toLowerCase().includes(w)));
-  R.topics=items.map(i=>({...i,src:'rss',feedName:feed.n,lang:feed.l}));R.loadedFeedId=feed.id;R.idx=-1;renderTopics();
+  if(feed.gn)items=items.map(i=>{const m=i.title.match(/^(.*\S)\s+[-–]\s+([^-–]{2,60})$/);return m?{...i,title:m[1],pub:m[2],text:''}:{...i,text:''}});
+  R.topics=items.map(i=>({...i,src:'rss',feedName:i.pub||feed.n,lang:feed.l}));R.loadedFeedId=feed.id;R.idx=-1;renderTopics();
   if(!R.topics.length)toast(t('m_noTopics'));else if(!feed.demo&&items.length)toast(feed.n+': '+items.length,1800)}
 
 const TR_CACHE=new Map();
@@ -1306,13 +1333,14 @@ function renderCustomFeeds(){const ul=$('#customList');ul.textContent='';
 function syncOutputs(){$$('[data-o]').forEach(o=>{const k=o.dataset.o,v=S.set[k];o.textContent=k==='reactMs'?(v/1000).toFixed(1)+' s':(k==='countdown'||k==='pollSec'||k==='podSnippet'||k==='podStart')?v+' s':(+v).toFixed(2)})}
 function syncUI(){$$('[data-s]').forEach(e=>{const v=S.set[e.dataset.s];if(e.type==='checkbox')e.checked=!!v;else e.value=v});syncOutputs();updateLogo();applyTheme();ttsUI();applyFeatures();$$('[data-tog]').forEach(b=>b.classList.toggle('on',!!S.set[b.dataset.tog]));$('#lower').classList.toggle('nobar',!(S.set.showLower&&R.running));$('#mixBtn').classList.toggle('on',S.set.mix)}
 $$('[data-s]').forEach(e=>{const h=()=>{const k=e.dataset.s;S.set[k]=e.type==='checkbox'?e.checked:e.type==='range'?+e.value:e.value;save();syncOutputs();
-  if(k==='mix')$('#mixBtn').classList.toggle('on',S.set.mix);if(k==='logoText')updateLogo();if(k==='theme')applyTheme();if(/^(tts|azure)/.test(k)){toastKeys.delete('tfazure');toastKeys.delete('tfpiper')}if(k==='ttsEngine')fillTtsVoices();applyFeatures();if(k==='brkOn'||k==='brkFeedId'){BRK.sig='';loadBreaking(true)}if(k==='ttsOn'||k==='ttsEngine')ttsUI();if(k==='ambient'||k==='ambVol'||k==='ambStyle')ambSync();if(k==='showLower'&&R.running)$('#lower').classList.toggle('nobar',!S.set.showLower);if(k==='showCaps'&&!S.set.showCaps)setCaption('')};
+  if(k==='mix')$('#mixBtn').classList.toggle('on',S.set.mix);if(k==='logoText')updateLogo();if(k==='theme')applyTheme();if(/^(tts|azure)/.test(k)){toastKeys.delete('tfazure');toastKeys.delete('tfpiper')}if(k==='ttsEngine')fillTtsVoices();if(k==='gnOn'||k==='gnQuery'||k==='gnWhen')renderFeedSelectors();applyFeatures();if(k==='brkOn'||k==='brkFeedId'){BRK.sig='';loadBreaking(true)}if(k==='ttsOn'||k==='ttsEngine')ttsUI();if(k==='ambient'||k==='ambVol'||k==='ambStyle')ambSync();if(k==='showLower'&&R.running)$('#lower').classList.toggle('nobar',!S.set.showLower);if(k==='showCaps'&&!S.set.showCaps)setCaption('')};
   e.addEventListener(e.type==='range'||e.type==='text'||e.tagName==='TEXTAREA'||e.type==='password'?'input':'change',h)});
 $$('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
 $('#mixBtn').onclick=()=>{S.set.mix=!S.set.mix;save();syncUI()};
 $('#catSel').onchange=e=>{S.set.cat=e.target.value;save();renderFeedSelectors()};
 $('#feedSel').onchange=e=>{S.set.feedId=e.target.value;save()};
 $('#voiceSel').onchange=e=>{S.set.voice[S.set.lang]=e.target.value;save()};
+$('#gnGo').onclick=()=>{if(!S.set.gnOn){toast(t('m_gnOff'));return}if(!(S.set.gnQuery||'').trim()){toast(t('m_gnQuery'));return}S.set.feedId='gn-search';S.set.cat='all';save();renderFeedSelectors();loadAndStart()};
 $('#loadBtn').onclick=loadAndStart;$('#startBtn').onclick=startShow;$('#pauseBtn').onclick=togglePause;$('#nextBtn').onclick=skipTopic;$('#stopBtn').onclick=stopShow;
 $('#cPause').onclick=togglePause;$('#cNext').onclick=skipTopic;$('#cExit').onclick=()=>toggleCinema(false);
 $('#testVoice2').onclick=()=>$('#testVoice').click();
@@ -1482,7 +1510,7 @@ function applyCoHost(){
   [...W.c,...W.m].forEach(c=>c.setAttribute('cx',on?295:400));$('#coName').textContent=S.set.coName||'Deniz'}
 function applyMini(){const b=$('#pipBtn');if(b)b.hidden=!S.set.miniOn;if(!S.set.miniOn&&(PIP.win||VP.on))closeMini();pipDiag()}
 function applyFeatures(){applyAvatar();applyCoHost();updateBreaking();updateScore();applyMini();updateEpInfo();bgSync()}
-$$('[data-tog]').forEach(b=>b.onclick=()=>{const k=b.dataset.tog;S.set[k]=!S.set[k];save();syncUI();
+$$('[data-tog]').forEach(b=>b.onclick=()=>{const k=b.dataset.tog;S.set[k]=!S.set[k];save();syncUI();if(k==='gnOn')renderFeedSelectors();
   if(k==='brkOn'){BRK.sig='';loadBreaking(true)}if(k==='sfxOn'&&S.set.sfxOn)playSfx('ding')});
 
 /* Geräusche (synthetisiert, keine Dateien) */
