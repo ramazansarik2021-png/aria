@@ -113,7 +113,7 @@ input[type=number]{width:100%;background:#0d1024;border:1px solid var(--ln);bord
     <button data-lang="de">DE</button><button data-lang="tr">TR</button><button data-lang="en">EN</button>
     <button id="mixBtn" data-i="mixShort" data-t="mix"></button>
     <button id="ttsBtn" data-i="ttsShort" data-t="ttsBtnTip"></button>
-    <button data-tog="coOn" data-i="coShort"></button><button data-tog="sfxOn" data-i="sfxShort"></button><button data-tog="brkOn" data-i="brkShort"></button><button data-tog="pollOn" data-i="pollShort"></button><button data-tog="scoreOn" data-i="scoreShort"></button><button data-tog="podOn" data-i="podShort"></button><button data-tog="humOn" data-i="humShort"></button><button data-tog="bgOn" data-i="bgShort"></button><button id="pipBtn" data-i="pipShort" data-t="pipTip"></button>
+    <button data-tog="coOn" data-i="coShort"></button><button data-tog="sfxOn" data-i="sfxShort"></button><button data-tog="brkOn" data-i="brkShort"></button><button data-tog="pollOn" data-i="pollShort"></button><button data-tog="scoreOn" data-i="scoreShort"></button><button data-tog="podOn" data-i="podShort"></button><button data-tog="humOn" data-i="humShort"></button><button data-tog="varOn" data-i="varShort"></button><button data-tog="bgOn" data-i="bgShort"></button><button id="pipBtn" data-i="pipShort" data-t="pipTip"></button>
     <button id="cinemaBtn" data-i="cinema"></button>
   </div>
 </header>
@@ -279,6 +279,13 @@ input[type=number]{width:100%;background:#0d1024;border:1px solid var(--ln);bord
     <p class="hint" data-i="quiz_hint"></p>
   </div></details>
 
+  <details class="sec"><summary data-i="sec_var"></summary><div class="bd">
+    <label class="chk"><input type="checkbox" data-s="varOn"><span data-i="varOn"></span></label>
+    <p class="hint" data-i="var_hint"></p>
+    <label class="fld"><span data-i="varFill"></span> <output data-o="varFill"></output></label>
+    <input type="range" data-s="varFill" min="0" max="100" step="5">
+  </div></details>
+
   <details class="sec"><summary data-i="sec_hum"></summary><div class="bd">
     <label class="chk"><input type="checkbox" data-s="humOn"><span data-i="humOn"></span></label>
     <p class="hint" data-i="hum_hint"></p>
@@ -361,7 +368,12 @@ const WT=(()=>{let w=null,ok=false,n=0;const cb={};
    i(f,ms){if(!ok)return{n:setInterval(f,ms)};const id=++n;cb[id]=f;w.postMessage({id,ms,i:1});return{w:id}},
    c(h){if(!h)return;if(h.n!==undefined){clearTimeout(h.n);clearInterval(h.n)}else{delete cb[h.w];w.postMessage({id:h.w,c:1})}}}})();
 const LASTP=new WeakMap();
-const rnd=(a,b)=>a+Math.random()*(b-a), pick=a=>{if(!Array.isArray(a)||a.length<2)return a[0];let x,n=0;do{x=a[Math.floor(Math.random()*a.length)]}while(x===LASTP.get(a)&&++n<8);LASTP.set(a,x);return x}, clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const BAG=new WeakMap();
+function fillProb(){return S.set.varOn?clamp((+S.set.varFill||0)/100*.7,0,.7):.35}
+function bagPick(a){let b=BAG.get(a);if(!b||!b.q.length){const last=b?b.last:-1;const q=a.map((_,i)=>i);for(let i=q.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[q[i],q[j]]=[q[j],q[i]]}
+  if(q.length>1&&q[q.length-1]===last){[q[0],q[q.length-1]]=[q[q.length-1],q[0]]}b={q,last:-1}}
+  const i=b.q.pop();b.last=i;BAG.set(a,b);return a[i]}
+const rnd=(a,b)=>a+Math.random()*(b-a), pick=a=>{if(!Array.isArray(a)||a.length<2)return a[0];let vo=false;try{vo=S.set.varOn}catch(e){}if(vo)return bagPick(a);let x,n=0;do{x=a[Math.floor(Math.random()*a.length)]}while(x===LASTP.get(a)&&++n<8);LASTP.set(a,x);return x}, clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const CANCEL={c:1}, SKIP={s:1};
 const LANGS={de:{bcp:'de-DE'},tr:{bcp:'tr-TR'},en:{bcp:'en-US'}};
 const LANG_ORDER=['de','tr','en'];
@@ -467,6 +479,10 @@ m_langSwitch:['Sprache erkannt:','Dil algılandı:','Language detected:'],
 m_confirmReset:['Alle Einstellungen, Feeds, Logo und Glossar löschen?','Tüm ayarlar, akışlar, logo ve sözlük silinsin mi?','Delete all settings, feeds, logo and glossary?'],
 m_noAudio:['Erst eine Audiodatei wählen.','Önce bir ses dosyası seçin.','Pick an audio file first.'],
 tagTopic:['Thema','Konu','Topic'],
+sec_var:['Abwechslung','Çeşitlilik','Variety'],varShort:['Abwechslung','Çeşitlilik','Variety'],
+varOn:['Mehr Abwechslung in der Sprache','Konuşmada daha fazla çeşitlilik','More variety in speech'],
+var_hint:['Aria merkt sich, was sie gesagt hat, und wiederholt Formulierungen erst, wenn alle anderen dran waren. Aus = wie vorher.','Aria söylediklerini hatırlar ve diğer tüm ifadeler kullanılmadan aynısını tekrarlamaz. Kapalı = eskisi gibi.','Aria remembers what she said and repeats a phrase only after all others were used. Off = as before.'],
+varFill:['Füllwörter und Zögern (0 = nie, 100 = oft)','Dolgu sözcükleri ve tereddüt (0 = hiç, 100 = sık)','Filler words and hesitation (0 = never, 100 = often)'],
 sec_hum:['Menschlichkeit','İnsansılık','Human touch'],humShort:['Menschlich','İnsansı','Human'],
 humOn:['Menschlichere Aria aktiv (Hauptschalter)','İnsansı Aria etkin (ana anahtar)','More human Aria on (master switch)'],
 hum_hint:['Alles hier lässt sich einzeln abschalten. Aus = Aria verhält sich wie vorher.','Buradaki her şey tek tek kapatılabilir. Kapalı = Aria eskisi gibi davranır.','Everything here can be switched off individually. Off = Aria behaves as before.'],
@@ -724,7 +740,7 @@ en:[{title:'Cities expand bike lanes to ease traffic',text:'Several cities are p
 const DEF={lang:'de',mix:false,reactMs:1500,voice:{de:'',tr:'',en:''},pitch:1.05,rate:1,natural:true,autoTrans:true,mic:true,
  talk:'podcast',greet:'casual',len:'short',greetNew:true,stepSummary:true,stepQuestion:true,stepReact:true,stepClosing:true,auto:true,loop:true,countdown:5,closing:'C',
  filter:'',glossary:'',apiKey:'',apiModel:'gpt-4o-mini',logoText:'ARIA TV',showLower:true,showCaps:true,cat:'all',feedId:'',theme:'neon',ambient:false,ambStyle:'pad',ambVol:.3,
- humOn:true,humGaze:true,humBreath:true,humListen:true,humProsody:true,humTalk:true,userName:'',
+ varOn:true,varFill:40,humOn:true,humGaze:true,humBreath:true,humListen:true,humProsody:true,humTalk:true,userName:'',
  bgOn:true,bgAutoMini:false,podOn:false,podFeedOn:true,podSnippet:45,podStart:0,podEp:true,podShow:'Aria Talk',podTitle:'',podNum:1,
  miniOn:true,pollOn:false,pollEvery:1,pollSec:15,scoreOn:true,quizBtns:true,quizInter:false,score:{pts:0,right:0,total:0,streak:0,best:0},
  avOn:true,avHair:'brown',avStyle:'long',avPhones:'violet',avOutfit:'dark',
@@ -973,8 +989,8 @@ function breakLong(p){const toks=p.split(/(?<=[,;:–—])\s+/),res=[];let cur='
 async function say(ctx,text,o={}){
   const lang=S.set.lang;text=cleanSpeech(text);if(!text)return;
   const segs=splitSegs(text);
-  if(S.set.humOn&&S.set.humTalk&&S.set.natural)segs.forEach(sg=>{if(sg.t.length>70&&Math.random()<.15&&sg.t.includes(', '))sg.t=sg.t.replace(', ',', '+pick(PH[lang].hum.hes)+' ')});
-  if(o.filler&&S.set.natural&&Math.random()<.35)segs.unshift({t:pick(PH[lang].filler),pause:300,filler:true});
+  if(S.set.humOn&&S.set.humTalk&&S.set.natural){let did=false;const hp=S.set.varOn?clamp((+S.set.varFill||0)/100*.3,0,.3):.15;segs.forEach(sg=>{if(!did&&sg.t.length>70&&Math.random()<hp&&sg.t.includes(', ')){did=true;sg.t=sg.t.replace(', ',', '+pick(PH[lang].hum.hes)+' ')}})}
+  if(o.filler&&S.set.natural&&Math.random()<fillProb())segs.unshift({t:pick(PH[lang].filler),pause:300,filler:true});
   const plan=segs.map(sg=>{
     const q=/\?\s*$/.test(sg.t),ex=/!\s*$/.test(sg.t);
     const seg={text:sg.t,lang,pitch:S.set.pitch,rate:S.set.rate,who:o.who||'aria'};
@@ -1095,7 +1111,7 @@ function tpl(kind,d){const L=PH[d.lang],st=S.set.talk==='debate'?'debate':'podca
   case'summary':{const title=(d.t.title||'').replace(/[.!?\s]+$/,'');const long=S.set.len==='long';
     const sents=splitSentences(d.t.text).filter(s=>s.length>25&&s.toLowerCase()!==title.toLowerCase()).slice(0,long?4:1);
     const intro=pick(d.t.src==='audio'?L.audioIntro:d.t.src==='podcast'?L.podIntro:L.intro[S.set.talk]||L.intro.podcast).replace('{title}',title).replace('{src}',d.t.feedName||'');
-    const out=[intro];sents.forEach((s,i)=>out.push(L.conn[i%L.conn.length]+' '+s));
+    const out=[intro];sents.forEach((s,i)=>out.push((S.set.varOn?pick(L.conn):L.conn[i%L.conn.length])+' '+s));
     if(long&&d.t.feedName&&d.t.src==='rss')out.push(L.src.replace('{src}',d.t.feedName));return out.join(' ')}
   case'question':return pick(L.q[st]);
   case'ack':{const kw=kwWords(d.answer,d.lang);let r=kw?pick(L.ackKw).replace('{kw}',kw):pick(L.ack);
@@ -1767,6 +1783,58 @@ function closeVideoPip(){
   try{if(document.pictureInPictureElement===VP.video)document.exitPictureInPicture()}catch{}
   try{VP.video.srcObject.getTracks().forEach(x=>x.stop())}catch{}try{VP.video.remove()}catch{}
   VP.video=null;$('#pipBtn').classList.remove('on');bgSync()}
+
+/* Abwechslung: größere Phrasenpools */
+(function(){
+const X={
+de:{filler:['Hmm, weißt du…','Na ja…','Mal überlegen…','Hm, interessant…','Moment…','Ach, weißt du…','Ja, wie soll ich sagen…','Okay…'],
+ hes:['na ja,','sagen wir so:','ehrlich gesagt,','wie soll ich sagen,','im Grunde,','nun,','ja,','mal ehrlich,'],
+ conn:['Kurz gesagt:','Im Kern heißt das:','Außerdem:','Und noch ein Punkt:','Dazu kommt:','Spannend dabei:','Wichtig ist auch:','Man muss wissen:','Weiter heißt es:','Nebenbei erwähnt:'],
+ ack:['Danke für deine Antwort, das ist ein guter Gedanke.','Interessant, so habe ich das noch gar nicht betrachtet.','Das gibt mir zu denken, danke dir.','Guter Punkt, den nehme ich gern mit.','Schön formuliert, danke!','Das sehe ich ähnlich, danke für deine Sicht.','Spannende Sichtweise, danke dir.'],
+ ackKw:['Danke für deine Antwort! Dass du {kw} erwähnst, finde ich spannend.','Interessant – {kw} ist tatsächlich ein wichtiger Punkt.','{kw} – daran hatte ich gar nicht gedacht, danke dir.','Dass du {kw} ansprichst, zeigt, dass du genau hinschaust.','Mit {kw} triffst du einen Nerv, finde ich.'],
+ follow:['Und was glaubst du, was daraus für den Alltag folgt?','Wo würdest du da die Grenze ziehen?','Was hat dich an dem Thema am meisten überrascht?','Was würdest du dir an dieser Stelle anders wünschen?','Wer sollte deiner Meinung nach hier den ersten Schritt machen?','Hättest du das vor einem Jahr genauso gesehen?'],
+ brief:['Danke, das rundet das Thema schön ab.','Gut auf den Punkt gebracht, vielen Dank.','Kurz und klar, das gefällt mir.','Danke dir, mehr braucht es dazu gar nicht.'],
+ thanks:['Vielen Dank fürs Zuschauen und Zuhören, schauen wir direkt aufs nächste Thema!','Danke euch da draußen fürs Dabeisein – weiter geht’s mit dem nächsten Thema!','Das war es dazu. Herzlichen Dank an alle Zuschauer, auf zum nächsten Thema!','Danke fürs Mitdenken! Ich blende hinüber zum nächsten Thema.','Schön, dass ihr dabei seid – wir bleiben dran und machen gleich weiter.','Danke für eure Aufmerksamkeit, gleich geht es weiter.'],
+ trans:['Gut, dann schauen wir mal, was als Nächstes kommt.','Weiter geht’s mit dem nächsten Thema.','Kommen wir zum Nächsten.','Dann werfen wir einen Blick auf das, was noch ansteht.','Und schon sind wir beim nächsten Thema.'],
+ q:{podcast:['Was meinst du dazu – wie siehst du das?','Mich würde interessieren, wie ihr das seht. Was ist eure Meinung?','Wie ist euer Eindruck dazu?','Was geht euch dabei durch den Kopf?'],debate:['Ganz offen gefragt: Ist das wirklich eine gute Entwicklung, oder sollten wir skeptisch sein?','Seid ehrlich: Überzeugt euch das, oder habt ihr Zweifel?']},
+ intro:{podcast:['Spannend, was heute reinkommt: {title}.','Schauen wir auf ein neues Thema: {title}.','Das hier ist neu reingekommen: {title}.','Als Nächstes geht es um {title}.','Ein Thema, das mir aufgefallen ist: {title}.'],debate:['Hier ist ein Thema, bei dem sich die Geister scheiden: {title}.','Darüber wird gerade gestritten: {title}.'],quiz:['Zeit fürs Quiz-Thema: {title}.','Quiz-Runde! Unser Thema: {title}.']},
+ hum:{empPos:['Das freut mich zu hören.','Schön, dass du das so positiv siehst.','Das klingt doch richtig gut.','Das tut gut zu hören.'],empNeg:['Das kann ich gut nachvollziehen.','Ja, das ist wirklich ein ernstes Thema.','Das ist leider alles andere als schön.','Da kann man schon nachdenklich werden.'],
+  nameAck:['Danke dir, {name}.','Gut gesagt, {name}.','Das nehme ich mit, {name}.','Schön, dass du mitmachst, {name}.'],laugh:['Haha,','Ha, ha,','Hihi,','Na so was,'],
+  callback:['Übrigens, das passt zu dem, was du vorhin über „{kw}“ gesagt hast.','Das erinnert mich an deinen Gedanken von vorhin zu „{kw}“.','Hier schließt sich der Kreis zu „{kw}“, das du vorhin angesprochen hast.']}},
+tr:{filler:['Şöyle ki…','Aslında bakarsan…','Hmm…','Bir düşüneyim…','Yani…','Bakalım…','Şey…','Tamam…'],
+ hes:['yani,','şöyle diyelim:','açıkçası,','nasıl desem,','aslında,','işte,','doğrusu,'],
+ conn:['Kısacası:','Özünde şu:','Ayrıca:','Bir noktayı daha ekleyeyim:','Buna ek olarak:','İlginç olan şu:','Önemli bir detay:','Şunu da söyleyelim:','Devamında:'],
+ ack:['Yanıtın için teşekkürler, güzel bir düşünce.','İlginç, ben bunu bu açıdan hiç düşünmemiştim.','Bu beni düşündürdü, sağ ol.','İyi bir nokta, bunu not alıyorum.','Güzel ifade ettin, teşekkürler!','Bakış açın için sağ ol.'],
+ ackKw:['Yanıtın için teşekkürler! {kw} dediğin nokta bana çok ilginç geldi.','İlginç – {kw} gerçekten önemli bir nokta.','{kw} – bunu hiç düşünmemiştim, sağ ol.','{kw} konusunu açman, dikkatle baktığını gösteriyor.','{kw} ile önemli bir noktaya değindin.'],
+ follow:['Peki sence bunun günlük hayata etkisi ne olur?','Sen sınırı nereye çekerdin?','Seni bu konuda en çok ne şaşırttı?','Bu noktada neyin farklı olmasını isterdin?','Sence ilk adımı kim atmalı?','Bunu bir yıl önce de aynı şekilde görür müydün?'],
+ brief:['Teşekkürler, konuyu güzel tamamladı.','Çok net söyledin, sağ ol.','Kısa ve öz, hoşuma gitti.'],
+ thanks:['İzlediğiniz ve dinlediğiniz için çok teşekkürler, hemen sıradaki konuya geçelim!','Orada olduğunuz için sağ olun – sıradaki konuyla devam ediyoruz!','Bu konu bu kadar. Tüm izleyicilere teşekkürler, sıradaki konuya geçiyoruz!','Birlikte düşündüğünüz için teşekkürler! Sıradaki konuya geçiyorum.','Yanımızda olduğunuz için sevindim, hemen devam ediyoruz.'],
+ trans:['Güzel, şimdi sırada ne var bakalım.','Bir sonraki konuyla devam ediyoruz.','Sıradakine geçelim.','Şimdi sırada bekleyen konuya bakalım.'],
+ q:{podcast:['Sen ne dersin – nasıl görüyorsun?','Sizin bu konuda ne düşündüğünüzü merak ediyorum. Fikriniz nedir?','Bu konuda izleniminiz nedir?','Aklınızdan neler geçiyor?'],debate:['Açıkça soruyorum: Bu gerçekten iyi bir gelişme mi, yoksa şüpheci mi olmalıyız?','Dürüst olun: Sizi ikna ediyor mu, yoksa şüpheleriniz var mı?']},
+ intro:{podcast:['Bugün ilginç bir konu geldi: {title}.','Yeni bir konuya bakalım: {title}.','Yeni gelen konu şu: {title}.','Sıradaki konu: {title}.'],debate:['İşte fikirlerin ayrıldığı bir konu: {title}.','Şu an tartışılan konu: {title}.'],quiz:['Quiz konusu zamanı: {title}.','Quiz turu! Konumuz: {title}.']},
+ hum:{empPos:['Bunu duymak beni sevindirdi.','Konuya bu kadar olumlu bakman güzel.','Kulağa gerçekten güzel geliyor.'],empNeg:['Bunu çok iyi anlıyorum.','Evet, gerçekten ciddi bir konu.','Maalesef hiç de güzel değil.','İnsanı düşündürüyor.'],
+  nameAck:['Sağ ol {name}.','Güzel söyledin {name}.','Bunu not aldım {name}.','Katıldığın için sevindim {name}.'],laugh:['Haha,','Ha ha,','Hihi,'],
+  callback:['Bu arada, bu az önce “{kw}” hakkında söylediklerinle de örtüşüyor.','Bu bana “{kw}” konusundaki düşüncelerini hatırlattı.','Az önce değindiğin “{kw}” ile burada çember kapanıyor.']}},
+en:{filler:['Well, you know…','Hmm…','Let me think…','Hm, interesting…','Right…','Okay…','How shall I put it…','Let’s see…'],
+ hes:['well,','let us say,','honestly,','how shall I put it,','basically,','you know,','to be fair,'],
+ conn:['In short:','At its core:','Also:','And one more point:','On top of that:','What is interesting:','Worth knowing:','Here is the thing:','Further on:'],
+ ack:['Thanks for your answer, that’s a good thought.','Interesting, I hadn’t looked at it that way.','That gives me something to think about, thanks.','Good point, I will take that with me.','Nicely put, thank you!','I see it similarly, thanks for your view.'],
+ ackKw:['Thanks for your answer! I find it exciting that you mention {kw}.','Interesting – {kw} really is an important point.','{kw} – I had not thought of that, thank you.','Bringing up {kw} shows you look closely.','With {kw} you hit a nerve, I think.'],
+ follow:['And what do you think that means for everyday life?','Where would you draw the line?','What surprised you most about this topic?','What would you like to see done differently here?','Who should take the first step, in your view?','Would you have seen it the same way a year ago?'],
+ brief:['Thanks, that rounds the topic off nicely.','Well put, thank you.','Short and clear, I like that.'],
+ thanks:['Thank you for watching and listening, let’s go straight to the next topic!','Thanks to everyone out there for being with us – on to the next topic!','That is it for this one. Many thanks to all viewers, on to the next topic!','Thanks for thinking along! I am switching over to the next topic.','Glad you are with us, we will carry on right away.'],
+ trans:['Good, let’s see what’s next.','On to the next topic.','Let us move on.','Then let us look at what else is coming up.'],
+ q:{podcast:['What do you think – how do you see it?','I would love to know how you see this. What is your opinion?','What is your impression?','What goes through your mind here?'],debate:['Let me ask openly: is this really a good development, or should we be skeptical?','Be honest: does that convince you, or do you have doubts?']},
+ intro:{podcast:['Interesting, what comes in today: {title}.','Let’s look at a new topic: {title}.','This just came in: {title}.','Next up is {title}.'],debate:['Here is a topic that divides opinion: {title}.','People are arguing about this right now: {title}.'],quiz:['Time for the quiz topic: {title}.','Quiz round! Our topic: {title}.']},
+ hum:{empPos:['I am glad to hear that.','Nice that you see it so positively.','That sounds really good.'],empNeg:['I can well understand that.','Yes, this really is a serious topic.','Unfortunately it is anything but nice.','It does make you think.'],
+  nameAck:['Thanks, {name}.','Well said, {name}.','I will take that with me, {name}.','Glad you join in, {name}.'],laugh:['Haha,','Ha ha,','Hehe,'],
+  callback:['By the way, that fits what you said earlier about “{kw}”.','That reminds me of your earlier thought on “{kw}”.','This brings us back to “{kw}”, which you mentioned earlier.']}}};
+for(const lg of Object.keys(X)){const P=PH[lg],E=X[lg];
+ P.filler=E.filler;P.hum.hes=E.hes;P.conn=E.conn;P.ack=E.ack;P.ackKw=E.ackKw;P.follow=E.follow;P.brief=E.brief;P.thanks=E.thanks;P.trans=E.trans;
+ P.q=E.q;P.intro=Object.assign({},P.intro,E.intro);Object.assign(P.hum,E.hum)}
+const OPX={"de": {"podcast": ["Mir persönlich ist bei {kw} wichtig, dass wir genauer hinschauen.", "Für mich ist {kw} eines dieser Themen, die leise anfangen und dann groß werden.", "Ich finde, {kw} verdient mehr Aufmerksamkeit, als es gerade bekommt.", "Was mich an {kw} beschäftigt: Die Folgen sieht man oft erst später."], "debate": ["Ich bin da skeptisch: Bei {kw} fehlen mir noch überzeugende Argumente.", "Mal ehrlich, bei {kw} wird vieles schöngeredet.", "Ich halte dagegen: {kw} ist weniger eindeutig, als es klingt."]}, "tr": {"podcast": ["Bana göre {kw} konusunda daha dikkatli bakmamız gerekiyor.", "Benim için {kw}, sessiz başlayıp büyüyen konulardan biri.", "Bence {kw} şu an aldığından daha fazla ilgiyi hak ediyor.", "{kw} konusunda beni düşündüren şey, sonuçların genelde sonradan görülmesi."], "debate": ["Ben şüpheciyim: {kw} için henüz ikna edici argüman göremiyorum.", "Açıkçası {kw} konusunda çok şey güzel gösteriliyor.", "Karşı çıkıyorum: {kw} göründüğünden daha az net."]}, "en": {"podcast": ["Personally, I think we should look more closely at {kw}.", "To me, {kw} is one of those topics that starts quietly and then grows.", "I think {kw} deserves more attention than it gets right now.", "What occupies me about {kw} is that the consequences often show up later."], "debate": ["I am skeptical: with {kw} I still miss convincing arguments.", "Honestly, with {kw} a lot is being sugar-coated.", "I disagree: {kw} is less clear-cut than it sounds."]}};
+for(const lg of Object.keys(OPX))for(const k of Object.keys(OPX[lg]))PH[lg].op[k]=PH[lg].op[k].concat(OPX[lg][k]);
+})();
 
 /* Menschlichkeit: Blick, Atmung, Zuhören, Gefühle, Sprache */
 const HU={gx:0,gy:0,jx:0,jy:0,next:0,tilt:0,turn:0,brow:0,nodAt:-9e9,nodY:0};
