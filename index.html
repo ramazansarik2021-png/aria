@@ -113,7 +113,7 @@ input[type=number]{width:100%;background:#0d1024;border:1px solid var(--ln);bord
     <button data-lang="de">DE</button><button data-lang="tr">TR</button><button data-lang="en">EN</button>
     <button id="mixBtn" data-i="mixShort" data-t="mix"></button>
     <button id="ttsBtn" data-i="ttsShort" data-t="ttsBtnTip"></button>
-    <button data-tog="coOn" data-i="coShort"></button><button data-tog="sfxOn" data-i="sfxShort"></button><button data-tog="brkOn" data-i="brkShort"></button><button data-tog="pollOn" data-i="pollShort"></button><button data-tog="scoreOn" data-i="scoreShort"></button><button data-tog="podOn" data-i="podShort"></button><button data-tog="humOn" data-i="humShort"></button><button data-tog="varOn" data-i="varShort"></button><button data-tog="gnOn" data-i="gnShort"></button><button data-tog="bgOn" data-i="bgShort"></button><button id="pipBtn" data-i="pipShort" data-t="pipTip"></button>
+    <button data-tog="coOn" data-i="coShort"></button><button data-tog="sfxOn" data-i="sfxShort"></button><button data-tog="brkOn" data-i="brkShort"></button><button data-tog="pollOn" data-i="pollShort"></button><button data-tog="scoreOn" data-i="scoreShort"></button><button data-tog="podOn" data-i="podShort"></button><button data-tog="humOn" data-i="humShort"></button><button data-tog="varOn" data-i="varShort"></button><button data-tog="gnOn" data-i="gnShort"></button><button data-tog="wikiOn" data-i="wikiShort"></button><button data-tog="bgOn" data-i="bgShort"></button><button id="pipBtn" data-i="pipShort" data-t="pipTip"></button>
     <button id="cinemaBtn" data-i="cinema"></button>
   </div>
 </header>
@@ -277,6 +277,15 @@ input[type=number]{width:100%;background:#0d1024;border:1px solid var(--ln);bord
     <label class="chk"><input type="checkbox" data-s="quizInter"><span data-i="quizInter"></span></label>
     <div class="row"><button id="scoreReset" data-i="scoreReset"></button></div>
     <p class="hint" data-i="quiz_hint"></p>
+  </div></details>
+
+  <details class="sec"><summary data-i="sec_wiki"></summary><div class="bd">
+    <label class="chk"><input type="checkbox" data-s="wikiOn"><span data-i="wikiOn"></span></label>
+    <p class="hint" data-i="wiki_hint"></p>
+    <input type="text" data-s="wikiQuery" data-ph="wiki_q_ph" maxlength="80"><div style="height:6px"></div>
+    <div class="row"><button class="pri" id="wikiGo" data-i="wikiGo"></button><button id="wikiRnd" data-i="wikiRnd"></button><button id="wikiTfa" data-i="wikiTfa"></button></div>
+    <label class="chk"><input type="checkbox" data-s="wikiCtx"><span data-i="wikiCtx"></span></label>
+    <label class="chk"><input type="checkbox" data-s="wikiQuiz"><span data-i="wikiQuiz"></span></label>
   </div></details>
 
   <details class="sec"><summary data-i="sec_gn"></summary><div class="bd">
@@ -487,6 +496,15 @@ m_langSwitch:['Sprache erkannt:','Dil algılandı:','Language detected:'],
 m_confirmReset:['Alle Einstellungen, Feeds, Logo und Glossar löschen?','Tüm ayarlar, akışlar, logo ve sözlük silinsin mi?','Delete all settings, feeds, logo and glossary?'],
 m_noAudio:['Erst eine Audiodatei wählen.','Önce bir ses dosyası seçin.','Pick an audio file first.'],
 tagTopic:['Thema','Konu','Topic'],
+sec_wiki:['Wikipedia','Vikipedi','Wikipedia'],wikiShort:['Wikipedia','Vikipedi','Wikipedia'],
+wikiOn:['Wikipedia-Funktionen aktiv (Hauptschalter)','Vikipedi işlevleri etkin (ana anahtar)','Wikipedia features on (master switch)'],
+wiki_hint:['Wikipedia als Themenquelle, Hintergrundwissen zu Meldungen und Quizfragen mit echten Fakten. Aria nennt die Quelle; die Texte stehen unter CC BY-SA. Sie liest die Einleitung des Artikels in der gewählten Sprache.','Vikipedi\'yi konu kaynağı, haberlere arka plan bilgisi ve gerçek bilgilerle sınav soruları için kullanır. Aria kaynağı belirtir; metinler CC BY-SA lisanslıdır. Seçili dilde makalenin girişini okur.','Wikipedia as a topic source, background knowledge for news and quiz questions with real facts. Aria names the source; texts are CC BY-SA. She reads the article introduction in the chosen language.'],
+wiki_q_ph:['Begriff, z. B. Klimawandel','Terim, örn. iklim değişikliği','Term, e.g. climate change'],
+wikiGo:['Suchen & starten','Ara ve başlat','Search & start'],wikiRnd:['Zufälliger Artikel','Rastgele makale','Random article'],wikiTfa:['Artikel des Tages','Günün maddesi','Featured article'],
+wikiCtx:['Hintergrundwissen: Aria ergänzt Meldungen mit Wikipedia-Fakten','Arka plan bilgisi: Aria haberleri Vikipedi bilgileriyle tamamlar','Background: Aria adds Wikipedia facts to news'],
+wikiQuiz:['Quizfragen aus Wikipedia-Fakten','Vikipedi bilgilerinden sınav soruları','Quiz questions from Wikipedia facts'],
+m_wikiOff:['Wikipedia-Funktionen sind ausgeschaltet.','Vikipedi işlevleri kapalı.','Wikipedia features are switched off.'],m_wikiQuery:['Bitte zuerst einen Begriff eingeben.','Lütfen önce bir terim girin.','Please enter a term first.'],
+m_wikiErr:['Wikipedia ist gerade nicht erreichbar.','Vikipedi şu anda erişilemiyor.','Wikipedia is not reachable right now.'],m_wikiNone:['Kein passender Wikipedia-Artikel gefunden.','Uygun Vikipedi maddesi bulunamadı.','No matching Wikipedia article found.'],
 sec_gn:['Google News','Google Haberler','Google News'],gnShort:['Google News','Google Haberler','Google News'],
 gnOn:['Google News als Quelle anbieten','Google Haberler\'i kaynak olarak sun','Offer Google News as a source'],
 gn_hint:['Fügt Top-Meldungen und Themen-Feeds in allen drei Sprachen zur Quellenliste hinzu und erlaubt die Suche nach einem Begriff. Aria liest die Schlagzeile und die Quelle; den Artikeltext liefert Google News nicht.','Üç dilde öne çıkan haberleri ve konu akışlarını kaynak listesine ekler, bir terimle arama sağlar. Aria başlığı ve kaynağı okur; makale metnini Google Haberler vermez.','Adds top stories and topic feeds in all three languages to the source list and allows searching for a term. Aria reads the headline and the outlet; Google News does not provide the article text.'],
@@ -622,6 +640,7 @@ de:{langName:'German',
   byeT:{morning:'Einen guten Start in den Tag!',day:'Noch einen schönen Tag!',evening:'Einen schönen Abend noch!',night:'Eine gute Nacht!'},
   nameHi:['Schön, dass du dabei bist, {name}!'],empPos:['Das freut mich zu hören.','Schön, dass du das so positiv siehst.'],empNeg:['Das kann ich gut nachvollziehen.','Ja, das ist wirklich ein ernstes Thema.'],
   nameAck:['Danke dir, {name}.','Gut gesagt, {name}.'],callback:['Übrigens, das passt zu dem, was du vorhin über „{kw}“ gesagt hast.','Das erinnert mich an deinen Gedanken von vorhin zu „{kw}“.'],laugh:['Haha,','Ha, ha,'],hes:['also,','na ja,','sagen wir so:']},
+ wiki:{intro:['Heute aus Wikipedia: {title}.','Ein Blick ins Lexikon: {title}.','Aus der Wikipedia: {title}.'],src:['So steht es bei Wikipedia.','Das stammt aus der Wikipedia.'],ctx:['Zur Einordnung, laut Wikipedia: {fact}','Wissenswert dazu, laut Wikipedia: {fact}','Ein Hintergrund aus der Wikipedia: {fact}'],q:'Wissensfrage aus Wikipedia! Ergänze die Lücke: {s}'},
  podIntro:['Heute aus dem Podcast {src}: die Folge „{title}“.','Wir haben eine neue Podcast-Folge im Programm: „{title}“ von {src}.'],
  pod:{intro:['Willkommen bei {show}, Folge {n}: {title}. Ich bin Aria.'],intro2:['Willkommen bei {show}, Folge {n}. Ich bin Aria.'],outro:['Das war {show}, Folge {n}. Danke fürs Zuhören und bis zur nächsten Folge!'],introCh:'Intro',outroCh:'Outro',
   listen:['Hören wir kurz in die Folge hinein.','Ich spiele euch einen kurzen Ausschnitt vor.'],after:['Das war ein kurzer Ausschnitt.','So weit die Hörprobe.'],fail:['Die Audiodatei lässt sich leider nicht abspielen, wir machen ohne sie weiter.']},
@@ -653,6 +672,7 @@ tr:{langName:'Turkish',
   byeT:{morning:'Güne güzel başlayın!',day:'Günün geri kalanı güzel geçsin!',evening:'İyi akşamlar dilerim!',night:'İyi geceler, tatlı rüyalar!'},
   nameHi:['Aramızda olman çok güzel, {name}!'],empPos:['Bunu duymak beni sevindirdi.','Konuya bu kadar olumlu bakman güzel.'],empNeg:['Bunu çok iyi anlıyorum.','Evet, gerçekten ciddi bir konu.'],
   nameAck:['Sağ ol {name}.','Güzel söyledin {name}.'],callback:['Bu arada, bu az önce “{kw}” hakkında söylediklerinle de örtüşüyor.','Bu bana “{kw}” konusundaki düşüncelerini hatırlattı.'],laugh:['Haha,','Ha ha,'],hes:['yani,','şöyle diyelim:']},
+ wiki:{intro:['Bugün Vikipedi\'den: {title}.','Ansiklopediye bir bakış: {title}.','Vikipedi\'den: {title}.'],src:['Vikipedi\'de böyle yazıyor.','Bu bilgi Vikipedi\'den.'],ctx:['Bağlam için, Vikipedi\'ye göre: {fact}','Bilinmesi gereken, Vikipedi\'ye göre: {fact}','Vikipedi\'den bir arka plan bilgisi: {fact}'],q:'Vikipedi\'den bilgi sorusu! Boşluğu doldurun: {s}'},
  podIntro:['Bugün {src} podcastinden: “{title}” bölümü.','Programda yeni bir podcast bölümü var: {src} yayınından “{title}”.'],
  pod:{intro:['{show} programına hoş geldiniz, {n}. bölüm: {title}. Ben Aria.'],intro2:['{show} programına hoş geldiniz, {n}. bölüm. Ben Aria.'],outro:['Bu, {show} programının {n}. bölümüydü. Dinlediğiniz için teşekkürler, bir sonraki bölümde görüşmek üzere!'],introCh:'Giriş',outroCh:'Kapanış',
   listen:['Bölüme kısaca kulak verelim.','Size kısa bir bölüm dinleteyim.'],after:['Kısa bir bölümdü bu.','Dinleme örneği bu kadar.'],fail:['Ses dosyası maalesef çalınamıyor, onsuz devam ediyoruz.']},
@@ -684,6 +704,7 @@ en:{langName:'English',
   byeT:{morning:'Have a great start to your day!',day:'Enjoy the rest of your day!',evening:'Have a lovely evening!',night:'Good night and sleep well!'},
   nameHi:['Great to have you here, {name}!'],empPos:['I am glad to hear that.','Nice that you see it so positively.'],empNeg:['I can well understand that.','Yes, this really is a serious topic.'],
   nameAck:['Thanks, {name}.','Well said, {name}.'],callback:['By the way, that fits what you said earlier about “{kw}”.','That reminds me of your earlier thought on “{kw}”.'],laugh:['Haha,','Ha ha,'],hes:['well,','let us say,']},
+ wiki:{intro:['Today from Wikipedia: {title}.','A look into the encyclopedia: {title}.','From Wikipedia: {title}.'],src:['That is what Wikipedia says.','This comes from Wikipedia.'],ctx:['For context, according to Wikipedia: {fact}','Worth knowing, according to Wikipedia: {fact}','Some background from Wikipedia: {fact}'],q:'Knowledge question from Wikipedia! Fill in the gap: {s}'},
  podIntro:['Today from the podcast {src}: the episode “{title}”.','We have a new podcast episode on the program: “{title}” from {src}.'],
  pod:{intro:['Welcome to {show}, episode {n}: {title}. I am Aria.'],intro2:['Welcome to {show}, episode {n}. I am Aria.'],outro:['That was {show}, episode {n}. Thanks for listening, and see you next episode!'],introCh:'Intro',outroCh:'Outro',
   listen:['Let us listen in for a moment.','I will play you a short excerpt.'],after:['That was a short excerpt.','So much for the listening sample.'],fail:['The audio file cannot be played, so we will carry on without it.']},
@@ -754,7 +775,7 @@ en:[{title:'Cities expand bike lanes to ease traffic',text:'Several cities are p
 const DEF={lang:'de',mix:false,reactMs:1500,voice:{de:'',tr:'',en:''},pitch:1.05,rate:1,natural:true,autoTrans:true,mic:true,
  talk:'podcast',greet:'casual',len:'short',greetNew:true,stepSummary:true,stepQuestion:true,stepReact:true,stepClosing:true,auto:true,loop:true,countdown:5,closing:'C',
  filter:'',glossary:'',apiKey:'',apiModel:'gpt-4o-mini',logoText:'ARIA TV',showLower:true,showCaps:true,cat:'all',feedId:'',theme:'neon',ambient:false,ambStyle:'pad',ambVol:.3,
- varOn:true,varFill:40,gnOn:true,gnQuery:'',gnWhen:'any',humOn:true,humGaze:true,humBreath:true,humListen:true,humProsody:true,humTalk:true,userName:'',
+ varOn:true,varFill:40,gnOn:true,gnQuery:'',gnWhen:'any',wikiOn:true,wikiCtx:true,wikiQuiz:true,wikiQuery:'',humOn:true,humGaze:true,humBreath:true,humListen:true,humProsody:true,humTalk:true,userName:'',
  bgOn:true,bgAutoMini:false,podOn:false,podFeedOn:true,podSnippet:45,podStart:0,podEp:true,podShow:'Aria Talk',podTitle:'',podNum:1,
  miniOn:true,pollOn:false,pollEvery:1,pollSec:15,scoreOn:true,quizBtns:true,quizInter:false,score:{pts:0,right:0,total:0,streak:0,best:0},
  avOn:true,avHair:'brown',avStyle:'long',avPhones:'violet',avOutfit:'dark',
@@ -935,7 +956,7 @@ function updateTransport(){
 function renderTopics(){const ul=$('#topicList');ul.textContent='';
   if(!R.topics.length){const li=document.createElement('li');li.textContent=t('topics_empty');li.style.color='var(--mu)';li.style.cursor='default';ul.appendChild(li);return}
   R.topics.forEach((tp,i)=>{const li=document.createElement('li');if(i===R.idx&&R.running)li.className='cur';
-    const s=document.createElement('span');s.textContent=(tp.src==='audio'?'🎧 ':tp.src==='text'?'✏️ ':topicSrc(tp)==='podcast'?'🎙 ':'')+tp.title;li.appendChild(s);li.onclick=()=>jumpTo(i);ul.appendChild(li)})}
+    const s=document.createElement('span');s.textContent=(tp.src==='audio'?'🎧 ':tp.src==='text'?'✏️ ':tp.src==='wiki'?'📖 ':topicSrc(tp)==='podcast'?'🎙 ':'')+tp.title;li.appendChild(s);li.onclick=()=>jumpTo(i);ul.appendChild(li)})}
 
 /* ============================== Sprache erkennen ============================== */
 function detectLang(text,fallback){
@@ -1137,9 +1158,9 @@ function tpl(kind,d){const L=PH[d.lang],st=S.set.talk==='debate'?'debate':'podca
   switch(kind){
   case'summary':{const title=(d.t.title||'').replace(/[.!?\s]+$/,'');const long=S.set.len==='long';
     const sents=splitSentences(d.t.text).filter(s=>s.length>25&&s.toLowerCase()!==title.toLowerCase()).slice(0,long?4:1);
-    const intro=pick(d.t.src==='audio'?L.audioIntro:d.t.src==='podcast'?L.podIntro:L.intro[S.set.talk]||L.intro.podcast).replace('{title}',title).replace('{src}',d.t.feedName||'');
+    const intro=pick(d.t.src==='wiki'?L.wiki.intro:d.t.src==='audio'?L.audioIntro:d.t.src==='podcast'?L.podIntro:L.intro[S.set.talk]||L.intro.podcast).replace('{title}',title).replace('{src}',d.t.feedName||'');
     const out=[intro];sents.forEach((s,i)=>out.push((S.set.varOn?pick(L.conn):L.conn[i%L.conn.length])+' '+s));
-    if(long&&d.t.feedName&&d.t.src==='rss')out.push(L.src.replace('{src}',d.t.feedName));return out.join(' ')}
+    if(long&&d.t.feedName&&d.t.src==='rss')out.push(L.src.replace('{src}',d.t.feedName));if(d.t.src==='wiki')out.push(pick(L.wiki.src));return out.join(' ')}
   case'question':return pick(L.q[st]);
   case'ack':{const kw=kwWords(d.answer,d.lang);let r=kw?pick(L.ackKw).replace('{kw}',kw):pick(L.ack);
     if(S.set.humOn&&S.set.humTalk){const sn=sentiment(d.answer,d.lang),nm=(S.set.userName||'').trim();let pre='';
@@ -1191,7 +1212,7 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor
 function makeOptions(q,tp,lang){
   const a=q.ans,pool=[];
   if(/^\d[\d.,]*$/.test(a)){const n=parseFloat(a.replace(/\./g,'').replace(',','.'));
-    if(isFinite(n))[n+1,n-1,n*2,Math.round(n/2),n+10,n+2,n-2].forEach(x=>{if(x>=0&&String(x)!==a)pool.push(String(Math.round(x*100)/100))})}
+    if(isFinite(n))(/^\d{4}$/.test(a)&&n>=1000&&n<=2100?[n-1,n+1,n-5,n+5,n-10,n+10,n+20,n-20,n+3]:[n+1,n-1,n*2,Math.round(n/2),n+10,n+2,n-2]).forEach(x=>{if(x>=0&&String(x)!==a)pool.push(String(Math.round(x*100)/100))})}
   else{const src=[tp.text,tp.title].concat(R.topics.map(x=>(x.text||'')+' '+x.title)).join(' ');
     shuffle(src.match(/[A-Za-zÀ-ÿĞğŞşİıÇçÖöÜü]{5,}/g)||[]).forEach(w=>{if(!LEX[lang].includes(w.toLowerCase())&&nrm(w)!==nrm(a))pool.push(w)})}
   const seen=new Set([nrm(a)]),d=[];
@@ -1206,6 +1227,68 @@ function updateScore(){const s=S.set.score,el=$('#score');el.hidden=!S.set.score
   el.textContent='🏆 '+s.pts+' '+t('pts')+' · '+t('streak')+' '+s.streak+' · '+s.right+'/'+s.total}
 $('#scoreReset').onclick=()=>{S.set.score={pts:0,right:0,total:0,streak:0,best:0};save();updateScore()};
 
+/* ============================== Wikipedia ============================== */
+const WK={cache:new Map(),ctxLast:null};
+const wkOn=()=>!!S.set.wikiOn;
+async function wkJson(url,ms=7000){return JSON.parse(await fetchText(url,ms))}
+function wkClean(s){return (s||'').replace(/\s*\([^()]{0,160}\)/g,'').replace(/\[\d+\]/g,'').replace(/\s+/g,' ').replace(/\s+([,.;:!?])/g,'$1').trim()}
+function wkPage(p,lg){const text=wkClean(p.extract).slice(0,900);if(!p.title||text.length<50||(p.pageprops&&'disambiguation' in p.pageprops))return null;
+  return{title:p.title,text,link:p.fullurl||('https://'+lg+'.wikipedia.org/wiki/'+encodeURIComponent(p.title.replace(/ /g,'_'))),idx:p.index||0}}
+const WKQ='&prop=extracts|info|pageprops&ppprop=disambiguation&exintro=1&explaintext=1&exlimit=max&inprop=url&redirects=1&format=json&origin=*';
+async function wkQuery(lg,mode,arg,n){
+  const base='https://'+lg+'.wikipedia.org/w/api.php?action=query&';
+  const u=mode==='search'?base+'generator=search&gsrnamespace=0&gsrlimit='+n+'&gsrsearch='+encodeURIComponent(arg)+WKQ
+        :base+'generator=random&grnnamespace=0&grnlimit='+n+WKQ;
+  const j=await wkJson(u);const pages=j.query&&j.query.pages?Object.values(j.query.pages):[];
+  return pages.sort((a,b)=>(a.index||0)-(b.index||0)).map(p=>wkPage(p,lg)).filter(Boolean)}
+async function wkFeatured(lg){const d=new Date(),pad=x=>String(x).padStart(2,'0');
+  const j=await wkJson('https://'+lg+'.wikipedia.org/api/rest_v1/feed/featured/'+d.getFullYear()+'/'+pad(d.getMonth()+1)+'/'+pad(d.getDate()));
+  const f=j.tfa;if(!f)return[];const text=wkClean(f.extract).slice(0,900);if(text.length<50)return[];
+  return[{title:(f.titles&&f.titles.normalized)||f.title,text,link:(f.content_urls&&f.content_urls.desktop&&f.content_urls.desktop.page)||''}]}
+async function wkLoad(mode){
+  if(!S.set.wikiOn){toast(t('m_wikiOff'));return}
+  const lg=S.set.lang,q=(S.set.wikiQuery||'').trim();
+  if(mode==='search'&&!q){toast(t('m_wikiQuery'));return}
+  toast(t('m_loading'),6000);let pages=[];
+  try{
+    if(mode==='search')pages=await wkQuery(lg,'search',q,4);
+    else if(mode==='tfa'){try{pages=await wkFeatured(lg)}catch{}if(!pages.length)pages=await wkQuery(lg,'random','',3)}
+    else pages=await wkQuery(lg,'random','',4)
+  }catch{toast(t('m_wikiErr'));return}
+  if(!pages.length){toast(t('m_wikiNone'));return}
+  R.topics=pages.map(p=>({title:p.title,text:p.text,link:p.link,src:'wiki',feedName:'Wikipedia',lang:lg}));
+  R.loadedFeedId='wiki';R.idx=-1;renderTopics();toast('Wikipedia: '+pages.length,1800);runShow(0,true)}
+
+/* Hintergrundwissen */
+function wkCands(tp,lang){const txt=tp.title||'';const w=(txt.match(/[A-Za-zÀ-ÿĞğŞşİıÇçÖöÜü][A-Za-zÀ-ÿĞğŞşİıÇçÖöÜü0-9-]{3,}/g)||[]).filter(x=>!LEX[lang].includes(x.toLowerCase()));
+  const caps=lang==='tr'?w:w.filter(x=>/^[A-ZÄÖÜÇŞĞİ]/.test(x));const out=[];
+  (caps.length?caps:w).sort((a,b)=>b.length-a.length).forEach(x=>{if(!out.includes(x))out.push(x)});return out.slice(0,2)}
+async function wkContext(ctx,tp,lang){
+  for(const cand of wkCands(tp,lang)){
+    const key=lang+'|'+cand.toLowerCase();let hit=WK.cache.get(key);
+    if(hit===undefined){
+      try{const r=await guard(ctx,wkQuery(lang,'search',cand,3));
+        hit=r.find(x=>{const a=nrm(x.title),b=nrm(cand);return a.includes(b)||b.includes(a)})||null}
+      catch(e){if(e===CANCEL||e===SKIP||ctx.abort)throw e;hit=null}
+      WK.cache.set(key,hit)}
+    if(hit)return hit}
+  return null}
+function wkFact(text){const s=splitSentences(text);let f='';for(const x of s){if((f+' '+x).length>260&&f)break;f=(f+' '+x).trim()}return f||text.slice(0,240)}
+function wkTicker(tp,w){const tx=$('#tText');tx.textContent=tp.title+'  ·  Wikipedia: '+w.title;$('#tTag').textContent=(tp.feedName||t('tagTopic'))+' + Wikipedia'}
+
+/* Quiz aus Fakten */
+function wkQuiz(text,title,lang){
+  const sents=splitSentences(text).filter(s=>{const n=s.split(' ').length;return n>=6&&n<=32});
+  for(const s of sents){const m=s.match(/\b(1[0-9]{3}|20[0-9]{2})\b/)||s.match(/\b\d[\d.,]{0,9}\b/);
+    if(m&&!/^[\d.,]*$/.test(s.replace(m[0],'').trim())){const ans=m[0].replace(/[.,]$/,'');return{ans,display:s.replace(m[0],'___')}}}
+  return makeQuiz({title,text},lang)}
+async function wkQuizFor(ctx,tp,lang){
+  let w=null;
+  if(tp.src==='wiki')w={title:tp.title,text:tp.text};
+  else{w=await wkContext(ctx,tp,lang)}
+  if(!w)return null;const q=wkQuiz(w.text,w.title,lang);if(!q||!q.display.includes('___'))return null;
+  const qt={title:w.title,text:w.text};q.opts=makeOptions(q,qt,lang);q.wiki=w;return q}
+
 /* ============================== Moderationsablauf ============================== */
 async function doTopic(ctx,raw){
   R.pending=null;const set=S.set;const quizTopic=set.talk==='quiz'||(set.quizInter&&(++R.quizN)%3===0);
@@ -1218,6 +1301,7 @@ async function doTopic(ctx,raw){
   const wait=()=>canWait?awaitAnswer(ctx,waitSec):Promise.resolve(null);
   const relang=async()=>{if(tp.lang!==set.lang){tp=await prepareTopic(ctx,raw,set.lang);showTicker(tp)}};
   if(set.stepSummary){setExpr('friendly',2500);await say(ctx,await gen(ctx,'summary',d()),{filler:true})}else await sleep(ctx,500);
+  if(set.wikiOn&&set.wikiCtx&&tp.src!=='wiki'&&tp.src!=='audio'){const w=await wkContext(ctx,tp,set.lang);if(w){wkTicker(tp,w);await say(ctx,pick(PH[set.lang].wiki.ctx).replace('{fact}',wkFact(w.text)),{expr:'thinking'})}}
   if(set.podOn&&set.podFeedOn&&tp.src==='podcast'&&tp.audio)await playClip(ctx,tp);
   if(set.coOn&&set.coComment&&set.stepSummary)await say(ctx,await gen(ctx,'coComment',d()),{who:'co'});
   if(set.pollOn&&(++R.pollN)%(+set.pollEvery||1)===0)await runPoll(ctx,await makePoll(ctx,tp,set.lang));
@@ -1225,7 +1309,10 @@ async function doTopic(ctx,raw){
   let ans=null;
   if(set.stepQuestion){
     let q;
-    if(quizTopic){quiz=makeQuiz(tp,set.lang);if(quiz)quiz.opts=makeOptions(quiz,tp,set.lang);if(quiz)q=PH[set.lang].quiz.q.replace('{s}',quiz.display.replace('___',PH[set.lang].quiz.blank))}
+    if(quizTopic){let wk=false;
+      if(set.wikiOn&&set.wikiQuiz){try{quiz=await wkQuizFor(ctx,tp,set.lang)}catch(e){if(e===CANCEL||e===SKIP||ctx.abort)throw e;quiz=null}if(quiz&&quiz.opts)wk=true;else quiz=null}
+      if(!quiz){quiz=makeQuiz(tp,set.lang);if(quiz)quiz.opts=makeOptions(quiz,tp,set.lang)}
+      if(quiz)q=(wk?PH[set.lang].wiki.q:PH[set.lang].quiz.q).replace('{s}',quiz.display.replace('___',PH[set.lang].quiz.blank))}
     if(!q)q=await gen(ctx,'question',d());
     if(quiz&&quiz.opts&&set.quizBtns)showInter('quiz',quiz.display.replace('___','____'),quiz.opts,null);
     try{await say(ctx,q,{expr:'thinking'});ans=await wait()}finally{hideInter()}}
@@ -1341,6 +1428,7 @@ $('#catSel').onchange=e=>{S.set.cat=e.target.value;save();renderFeedSelectors()}
 $('#feedSel').onchange=e=>{S.set.feedId=e.target.value;save()};
 $('#voiceSel').onchange=e=>{S.set.voice[S.set.lang]=e.target.value;save()};
 $('#gnGo').onclick=()=>{if(!S.set.gnOn){toast(t('m_gnOff'));return}if(!(S.set.gnQuery||'').trim()){toast(t('m_gnQuery'));return}S.set.feedId='gn-search';S.set.cat='all';save();renderFeedSelectors();loadAndStart()};
+$('#wikiGo').onclick=()=>wkLoad('search');$('#wikiRnd').onclick=()=>wkLoad('random');$('#wikiTfa').onclick=()=>wkLoad('tfa');
 $('#loadBtn').onclick=loadAndStart;$('#startBtn').onclick=startShow;$('#pauseBtn').onclick=togglePause;$('#nextBtn').onclick=skipTopic;$('#stopBtn').onclick=stopShow;
 $('#cPause').onclick=togglePause;$('#cNext').onclick=skipTopic;$('#cExit').onclick=()=>toggleCinema(false);
 $('#testVoice2').onclick=()=>$('#testVoice').click();
