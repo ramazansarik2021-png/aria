@@ -1,0 +1,1839 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aria – Mehrsprachiger KI-Avatar</title>
+<style>
+:root{--bg:#0b0d17;--p:#12152b;--p2:#1a1e3d;--ln:#272c52;--tx:#eceefc;--mu:#8e94bd;--cy:#22e5ff;--mg:#ff2bd6;--vi:#a855f7;--lt1:#a855f7;--lt2:#ff2bd6;--lt3:#22e5ff}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,select,input,textarea{font:inherit;color:inherit}
+button{background:var(--p2);border:1px solid var(--ln);border-radius:9px;padding:7px 12px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--vi)}
+button:disabled{opacity:.4;cursor:default}
+button.pri{background:linear-gradient(135deg,var(--vi),var(--mg));border:0;font-weight:700}
+button.on{border-color:var(--cy);box-shadow:0 0 0 1px var(--cy) inset}
+button[hidden]{display:none}
+input[type=text],input[type=url],input[type=password],select,textarea{width:100%;background:#0d1024;border:1px solid var(--ln);border-radius:8px;padding:7px 9px}
+textarea{resize:vertical;min-height:60px}
+input[type=range]{width:100%;accent-color:var(--vi)}
+label.chk{display:flex;gap:8px;align-items:center;margin:6px 0;cursor:pointer}
+label.fld{display:block;margin:9px 0 3px;color:var(--mu);font-size:12px}
+header.top{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--ln);flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:8px;font-size:18px}
+.brand small{color:var(--mu);font-size:12px}
+.langs{display:flex;gap:6px;margin-left:auto}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:14px;padding:14px;max-width:1750px;margin:auto}
+@media(max-width:1000px){.app{grid-template-columns:1fr}}
+.stage{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#171b3a 0%,#0b0d17 64%);border:1px solid var(--ln);container-type:inline-size}
+.stage svg.main{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.badge{position:absolute;left:3%;top:4%;display:flex;align-items:center;gap:8px;background:rgba(8,10,24,.8);border:1px solid #2b3160;border-radius:999px;padding:5px 14px 5px 10px;font-weight:700;font-size:clamp(11px,2cqw,19px)}
+.badge i{width:.7em;height:.7em;border-radius:50%;background:#666}
+.badge.live i{background:#ff2d3d}
+.badge.sp i{background:#ff2d3d;animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 .5em rgba(255,45,61,0);transform:scale(1.2)}0%{box-shadow:0 0 0 0 rgba(255,45,61,.7)}}
+.logo{position:absolute;right:3%;top:4%;max-width:30%;background:rgba(8,10,24,.75);border:1px solid #2b3160;border-radius:10px;padding:6px 14px;font-weight:900;letter-spacing:.08em;font-size:clamp(12px,2.4cqw,24px);background-image:linear-gradient(90deg,var(--cy),var(--mg));-webkit-background-clip:text;background-clip:text;color:transparent;display:flex;align-items:center}
+.logo img{max-height:clamp(24px,5cqw,56px);max-width:100%;display:block}
+.lower{position:absolute;left:3%;right:3%;bottom:4%;display:flex;align-items:stretch;transition:opacity .4s}
+.nameplate{background:linear-gradient(135deg,var(--lt1),var(--lt2));padding:.4em 1.1em;font-weight:800;border-radius:10px 0 0 10px;font-size:clamp(13px,2.4cqw,26px);display:flex;align-items:center}
+.lower .bar{flex:1;min-width:0;background:rgba(10,12,28,.9);border:1px solid #2b3160;border-left:0;border-radius:0 10px 10px 0;display:flex;align-items:center;gap:12px;padding:0 14px;overflow:hidden;font-size:clamp(12px,2.1cqw,22px)}
+.lower.nobar .bar{display:none}.lower.nobar .nameplate{border-radius:10px}
+.tag{color:var(--lt3);font-weight:800;text-transform:uppercase;font-size:.7em;white-space:nowrap;letter-spacing:.08em}
+.tick{flex:1;min-width:0;overflow:hidden;white-space:nowrap;padding:.5em 0}
+.tick span{display:inline-block}
+.tick.scroll span{padding-left:100%;animation:mq var(--d,20s) linear infinite}
+@keyframes mq{to{transform:translateX(-100%)}}
+.caps{position:absolute;left:50%;transform:translateX(-50%);bottom:19%;max-width:82%;text-align:center;background:rgba(0,0,0,.6);padding:.3em .8em;border-radius:8px;font-size:clamp(12px,2.2cqw,24px);opacity:0;transition:opacity .25s;pointer-events:none}
+.caps.show{opacity:1}
+.cd{position:absolute;right:3%;bottom:17%;width:clamp(54px,9cqw,96px);aspect-ratio:1;display:none;align-items:center;justify-content:center;flex-direction:column;background:rgba(8,10,24,.8);border-radius:50%}
+.cd.show{display:flex}
+.cd svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.cd circle{fill:none;stroke-width:3}
+.cd .bg{stroke:#2b3160}.cd .fg{stroke:var(--cy);stroke-dasharray:119.4;stroke-linecap:round}
+.cd b{font-size:clamp(14px,3cqw,30px)}.cd small{font-size:clamp(8px,1.3cqw,12px);color:var(--mu);text-align:center;line-height:1.1}
+.transport{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.transport form{display:flex;gap:8px;flex:1;min-width:240px}
+.panel{display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 90px);overflow:auto;padding-right:4px}
+details.sec{background:var(--p);border:1px solid var(--ln);border-radius:12px}
+details.sec>summary{padding:10px 14px;cursor:pointer;font-weight:700;list-style:none}
+details.sec>summary::before{content:"▸ ";color:var(--vi)}
+details.sec[open]>summary::before{content:"▾ "}
+details.sec .bd{padding:0 14px 12px}
+.row{display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap}
+.row>*{flex:1}.row>button{flex:0 0 auto}
+.hint{color:var(--mu);font-size:12px;margin:4px 0}
+.list{list-style:none;margin:6px 0;padding:0;max-height:240px;overflow:auto}
+.list li{padding:6px 8px;border-radius:7px;cursor:pointer;display:flex;gap:8px;justify-content:space-between;align-items:center}
+.list li:hover{background:var(--p2)}.list li.cur{background:#2a1f55;border-left:3px solid var(--mg)}
+.list li button{padding:2px 8px}
+output{color:var(--cy);font-size:12px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1d2250;border:1px solid var(--vi);border-radius:10px;padding:9px 16px;z-index:99;opacity:0;pointer-events:none;transition:opacity .3s;max-width:90vw}
+.toast.show{opacity:1}
+.cbar{display:none;position:fixed;right:16px;top:14px;z-index:60;gap:6px;opacity:0;transition:opacity .3s}
+.cbar.show{opacity:1}
+body.cinema header.top,body.cinema .panel,body.cinema .transport{display:none}
+body.cinema .app{padding:0;display:block;max-width:none}
+body.cinema .stage{position:fixed;inset:0;z-index:50;aspect-ratio:auto;border-radius:0;border:0}
+body.cinema .cbar{display:flex}
+body.cinema .badge{top:7%}
+body.cinema .logo{top:7%}
+
+.brkTop{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;background:rgba(20,0,8,.92);border-bottom:2px solid #ff2d3d;font-size:clamp(11px,1.9cqw,20px);z-index:3}
+.brkTop[hidden],.brkBan[hidden]{display:none}
+.brkLbl{background:#e11d2e;color:#fff;font-weight:900;padding:.35em .9em;letter-spacing:.1em;white-space:nowrap}
+.brkTop .tick{padding:.3em .8em}
+.stage.brk .badge,.stage.brk .logo{top:11%}
+.brkBan{position:absolute;left:3%;right:3%;top:19%;background:#e11d2e;color:#fff;border-radius:10px;padding:.5em 1em;font-size:clamp(14px,2.8cqw,30px);animation:flash 1s steps(2) infinite;z-index:4;display:flex;gap:.7em;align-items:baseline}
+.brkBan b{letter-spacing:.1em;font-weight:900}
+@keyframes flash{50%{background:#a80f1d}}
+.sfxGrid{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+hr.sep{border:0;border-top:1px solid var(--ln);margin:12px 0}
+
+.inter{position:absolute;left:50%;transform:translateX(-50%);bottom:14.5%;width:min(78%,760px);background:rgba(10,12,28,.94);border:1px solid #2b3160;border-radius:12px;padding:.45em .7em;z-index:5;font-size:clamp(10px,1.5cqw,16px)}
+.interHead{display:flex;gap:.6em;align-items:center;margin-bottom:.4em}
+.inter[hidden],.score[hidden]{display:none}
+.interTag{display:inline-block;background:linear-gradient(135deg,var(--lt1),var(--lt2));font-weight:900;letter-spacing:.1em;border-radius:6px;padding:.1em .6em;font-size:.8em}
+.interQ{font-weight:700;margin:0;font-size:1.05em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.interOpts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.5em}
+.opt{position:relative;overflow:hidden;text-align:left;display:flex;justify-content:space-between;gap:.6em;padding:.45em .7em;background:#151937}
+.opt i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,var(--lt1),var(--lt2));opacity:.45;transition:width .25s}
+.opt span,.opt b{position:relative;font-weight:600;white-space:nowrap}
+.opt span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.score{position:absolute;left:3%;top:13%;background:rgba(8,10,24,.8);border:1px solid #2b3160;border-radius:999px;padding:.25em .9em;font-weight:700;font-size:clamp(11px,1.8cqw,18px);z-index:2;transition:transform .2s}
+.score.pop{transform:scale(1.15);border-color:var(--cy)}
+.stage.brk .score{top:19%}
+input[type=number]{width:100%;background:#0d1024;border:1px solid var(--ln);border-radius:8px;padding:7px 9px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><b>🎙 Aria</b><small data-i="appSub"></small></div>
+  <div class="langs">
+    <button data-lang="de">DE</button><button data-lang="tr">TR</button><button data-lang="en">EN</button>
+    <button id="mixBtn" data-i="mixShort" data-t="mix"></button>
+    <button id="ttsBtn" data-i="ttsShort" data-t="ttsBtnTip"></button>
+    <button data-tog="coOn" data-i="coShort"></button><button data-tog="sfxOn" data-i="sfxShort"></button><button data-tog="brkOn" data-i="brkShort"></button><button data-tog="pollOn" data-i="pollShort"></button><button data-tog="scoreOn" data-i="scoreShort"></button><button data-tog="podOn" data-i="podShort"></button><button data-tog="humOn" data-i="humShort"></button><button data-tog="bgOn" data-i="bgShort"></button><button id="pipBtn" data-i="pipShort" data-t="pipTip"></button>
+    <button id="cinemaBtn" data-i="cinema"></button>
+  </div>
+</header>
+
+<main class="app">
+<section class="left">
+  <div class="stage" id="stage">
+    <svg class="main" id="svg" viewBox="0 0 800 520" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="badge" id="badge"><i></i><span id="badgeTx"></span></div>
+    <div class="logo" id="logo"></div>
+    <div class="caps" id="caps"></div>
+    <div class="brkTop" id="brkTop" hidden><span class="brkLbl" id="brkLbl"></span><div class="tick" id="brkTick"><span id="brkText"></span></div></div>
+    <div class="brkBan" id="brkBan" hidden><b id="brkBanLbl"></b><span id="brkBanTx"></span></div>
+    <div class="score" id="score" hidden></div>
+    <div class="inter" id="inter" hidden><div class="interHead"><span class="interTag" id="interTag"></span><div class="interQ" id="interQ"></div></div><div class="interOpts" id="interOpts"></div></div>
+    <div class="cd" id="cd"><svg viewBox="0 0 44 44"><circle class="bg" cx="22" cy="22" r="19"/><circle class="fg" id="cdFg" cx="22" cy="22" r="19"/></svg><b id="cdNum"></b><small id="cdLbl"></small></div>
+    <div class="lower nobar" id="lower"><div class="nameplate">Aria</div><div class="bar"><span class="tag" id="tTag"></span><div class="tick" id="tick"><span id="tText"></span></div></div></div>
+  </div>
+  <div class="cbar" id="cbar"><button id="cPause"></button><button id="cNext" data-i="next"></button><button id="cExit" data-i="exitCinema"></button></div>
+
+  <div class="transport">
+    <button class="pri" id="startBtn" data-i="start"></button>
+    <button id="pauseBtn"></button>
+    <button id="nextBtn" data-i="next"></button>
+    <button id="stopBtn" data-i="stop"></button>
+    <form id="ansForm" autocomplete="off"><input type="text" id="ansIn" data-ph="answerPh"><button class="pri" data-i="send"></button></form>
+  </div>
+</section>
+
+<aside class="panel">
+  <details class="sec" open><summary data-i="sec_source"></summary><div class="bd">
+    <label class="fld" data-i="cat"></label><select id="catSel"></select>
+    <label class="fld" data-i="feed"></label><select id="feedSel"></select>
+    <div class="row"><button class="pri" id="loadBtn" data-i="loadStart"></button></div>
+    <p class="hint" data-i="feedHint"></p>
+    <div class="row"><button id="feedTest" data-i="ft_one"></button><button id="feedTestAll" data-i="ft_all"></button></div>
+    <ul class="list" id="testList"></ul>
+    <label class="fld" data-i="custom_t"></label>
+    <input type="text" id="cName" data-ph="c_name"><div style="height:6px"></div>
+    <input type="url" id="cUrl" data-ph="c_url"><div style="height:6px"></div>
+    <div class="row"><select id="cCat"></select><select id="cLang"><option value="de">Deutsch</option><option value="tr">Türkçe</option><option value="en">English</option></select><button id="cAdd" data-i="add"></button></div>
+    <ul class="list" id="customList"></ul>
+    <label class="fld" data-i="text_t"></label>
+    <input type="text" id="tTitle" data-ph="text_title_ph"><div style="height:6px"></div>
+    <textarea id="tBody" rows="4" data-ph="text_body_ph"></textarea>
+    <div class="row"><button id="textAdd" data-i="text_add"></button><button class="pri" id="textNow" data-i="text_now"></button></div>
+    <p class="hint" data-i="text_hint"></p>
+    <label class="fld" data-i="audio_t"></label>
+    <input type="file" id="audioFile" accept="audio/*,.mp3">
+    <div class="row"><button id="audioListen" data-i="audio_listen"></button></div>
+    <p class="hint" data-i="audio_hint"></p>
+  </div></details>
+
+  <details class="sec" open><summary data-i="sec_topics"></summary><div class="bd">
+    <ul class="list" id="topicList"></ul>
+  </div></details>
+
+  <details class="sec"><summary data-i="sec_lang"></summary><div class="bd">
+    <label class="chk"><input type="checkbox" data-s="mix"><span data-i="mix"></span></label>
+    <label class="fld"><span data-i="reactMs"></span> <output data-o="reactMs"></output></label>
+    <input type="range" data-s="reactMs" min="600" max="4000" step="100">
+    <label class="chk"><input type="checkbox" data-s="mic"><span data-i="mic"></span></label>
+    <label class="chk"><input type="checkbox" data-s="autoTrans"><span data-i="autoTrans"></span></label>
+    <label class="fld" data-i="voice"></label><select id="voiceSel"></select>
+    <label class="fld"><span data-i="pitch"></span> <output data-o="pitch"></output></label>
+    <input type="range" data-s="pitch" min="0.6" max="1.6" step="0.05">
+    <label class="fld"><span data-i="rate"></span> <output data-o="rate"></output></label>
+    <input type="range" data-s="rate" min="0.6" max="1.5" step="0.05">
+    <label class="chk"><input type="checkbox" data-s="natural"><span data-i="natural"></span></label>
+    <div class="row"><button id="testVoice" data-i="testVoice"></button></div>
+  </div></details>
+
+  <details class="sec"><summary data-i="sec_tts"></summary><div class="bd">
+    <label class="chk"><input type="checkbox" data-s="ttsOn"><span data-i="ttsOn"></span></label>
+    <p class="hint" data-i="tts_hint"></p>
+    <label class="fld" data-i="ttsEngine"></label>
+    <select data-s="ttsEngine"><option value="azure">Azure Neural (Cloud)</option><option value="piper" data-i="eng_piper"></option></select>
+    <div id="azBox">
+      <label class="fld" data-i="azKey"></label><input type="password" data-s="azureKey" autocomplete="off">
+      <label class="fld" data-i="azRegion"></label><input type="text" data-s="azureRegion" placeholder="westeurope">
+      <p class="hint" data-i="az_hint"></p>
+    </div>
+    <div id="pipBox"><p class="hint" data-i="pip_hint"></p></div>
+    <label class="fld" data-i="ttsVoice"></label><select id="ttsVoiceSel"></select>
+    <div class="row"><button id="testVoice2" data-i="testVoice"></button></div>
+  </div></details>
+
+  <details class="sec" open><summary data-i="sec_show"></summary><div class="bd">
+    <label class="fld" data-i="talk"></label>
+    <select data-s="talk"><option value="podcast" data-i="talk_podcast"></option><option value="debate" data-i="talk_debate"></option><option value="quiz" data-i="talk_quiz"></option></select>
+    <label class="fld" data-i="greetStyle"></label>
+    <select data-s="greet"><option value="professional" data-i="greet_professional"></option><option value="casual" data-i="greet_casual"></option><option value="energetic" data-i="greet_energetic"></option></select>
+    <label class="fld" data-i="len"></label>
+    <select data-s="len"><option value="short" data-i="len_short"></option><option value="long" data-i="len_long"></option></select>
+    <label class="chk"><input type="checkbox" data-s="greetNew"><span data-i="greetNew"></span></label>
+    <label class="chk"><input type="checkbox" data-s="stepSummary"><span data-i="stepSummary"></span></label>
+    <label class="chk"><input type="checkbox" data-s="stepQuestion"><span data-i="stepQuestion"></span></label>
+    <label class="chk"><input type="checkbox" data-s="stepReact"><span data-i="stepReact"></span></label>
+    <label class="chk"><input type="checkbox" data-s="stepClosing"><span data-i="stepClosing"></span></label>
+    <label class="chk"><input type="checkbox" data-s="auto"><span data-i="auto"></span></label>
+    <label class="chk"><input type="checkbox" data-s="loop"><span data-i="loop"></span></label>
+    <label class="fld"><span data-i="countdown"></span> <output data-o="countdown"></output></label>
+    <input type="range" data-s="countdown" min="2" max="20" step="1">
+    <label class="fld" data-i="closing"></label>
+    <select data-s="closing"><option value="A" data-i="closing_A"></option><option value="B" data-i="closing_B"></option><option value="C" data-i="closing_C"></option></select>
+    <label class="fld" data-i="expr_t"></label>
+    <div class="row"><button data-expr="friendly" data-i="expr_friendly"></button><button data-expr="thinking" data-i="expr_thinking"></button><button data-expr="wink" data-i="expr_wink"></button><button data-expr="surprised" data-i="expr_surprised"></button><button data-expr="joy" data-i="expr_joy"></button><button data-expr="concerned" data-i="expr_concerned"></button></div>
+  </div></details>
+
+  <details class="sec"><summary data-i="sec_av"></summary><div class="bd">
+    <label class="chk"><input type="checkbox" data-s="avOn"><span data-i="avOn"></span></label>
+    <label class="fld" data-i="avHair"></label>
+    <select data-s="avHair"><option value="brown" data-i="hair_brown"></option><option value="black" data-i="hair_black"></option><option value="blonde" data-i="hair_blonde"></option><option value="red" data-i="hair_red"></option><option value="violet" data-i="hair_violet"></option></select>
+    <label class="fld" data-i="avStyle"></label>
+    <select data-s="avStyle"><option value="long" data-i="st_long"></option><option value="bob" data-i="st_bob"></option><option value="pony" data-i="st_pony"></option></select>
+    <label class="fld" data-i="avPhones"></label>
+    <select data-s="avPhones"><option value="violet" data-i="ph_violet"></option><option value="white" data-i="ph_white"></option><option value="pink" data-i="ph_pink"></option><option value="green" data-i="ph_green"></option><option value="orange" data-i="ph_orange"></option></select>
+    <label class="fld" data-i="avOutfit"></label>
+    <select data-s="avOutfit"><option value="dark" data-i="of_dark"></option><option value="violet" data-i="of_violet"></option><option value="bordeaux" data-i="of_bordeaux"></option><option value="white" data-i="of_white"></option><option value="emerald" data-i="of_emerald"></option></select>
+    <hr class="sep">
+    <label class="chk"><input type="checkbox" data-s="coOn"><span data-i="coOn"></span></label>
+    <label class="fld" data-i="coName"></label><input type="text" data-s="coName" maxlength="20">
+    <label class="chk"><input type="checkbox" data-s="coComment"><span data-i="coComment"></span></label>
+    <label class="chk"><input type="checkbox" data-s="coOpinion"><span data-i="coOpinion"></span></label>
+    <p class="hint" data-i="co_hint"></p>
+  </div></details>
+
+  <details class="sec"><summary data-i="sec_sfx"></summary><div class="bd">
+    <label class="chk"><input type="checkbox" data-s="sfxOn"><span data-i="sfxOn"></span></label>
+    <label class="fld" data-i="sfxVol"></label><input type="range" data-s="sfxVol" min="0" max="1" step="0.05">
+    <label class="chk"><input type="checkbox" data-s="sfxJingle"><span data-i="sfxJingle"></span></label>
+    <label class="chk"><input type="checkbox" data-s="sfxTopic"><span data-i="sfxTopic"></span></label>
+    <label class="chk"><input type="checkbox" data-s="sfxApplause"><span data-i="sfxApplause"></span></label>
+    <label class="fld" data-i="sfx_board"></label>
+    <div class="sfxGrid"><button data-sfx="ding" data-i="sfx_ding"></button><button data-sfx="jingle" data-i="sfx_jingle"></button><button data-sfx="gong" data-i="sfx_gong"></button><button data-sfx="applause" data-i="sfx_applause"></button><button data-sfx="breaking" data-i="sfx_alarm"></button></div>
+  </div></details>
+
+  <details class="sec"><summary data-i="sec_brk"></summary><div class="bd">
+    <label class="chk"><input type="checkbox" data-s="brkOn"><span data-i="brkOn"></span></label>
+    <label class="fld" data-i="brkFeed"></label><select id="brkFeedSel"></select>
+    <label class="chk"><input type="checkbox" data-s="brkAnnounce"><span data-i="brkAnnounce"></span></label>
+    <label class="fld" data-i="brkManual"></label>
+    <input type="text" id="brkIn" data-ph="brk_ph">
+    <div class="row"><button class="pri" id="brkNow" data-i="brkNow"></button></div>
+  </div></details>
+
+  <details class="sec"><summary data-i="sec_pq"></summary><div class="bd">
+    <label class="chk"><input type="checkbox" data-s="pollOn"><span data-i="pollOn"></span></label>
+    <label class="fld" data-i="pollEvery"></label>
+    <select data-s="pollEvery"><option value="1" data-i="pe_1"></option><option value="2" data-i="pe_2"></option><option value="3" data-i="pe_3"></option></select>
+    <label class="fld"><span data-i="pollSec"></span> <output data-o="pollSec"></output></label>
+    <input type="range" data-s="pollSec" min="5" max="60" step="1">
+    <p class="hint" data-i="poll_hint"></p>
+    <label class="fld" data-i="pollCustom"></label>
+    <input type="text" id="pollQ" data-ph="pollQ_ph"><div style="height:6px"></div>
+    <textarea id="pollOpts" rows="3" data-ph="pollOpts_ph"></textarea>
+    <div class="row"><button class="pri" id="pollStart" data-i="pollStart"></button></div>
+    <hr class="sep">
+    <label class="chk"><input type="checkbox" data-s="scoreOn"><span data-i="scoreOn"></span></label>
+    <label class="chk"><input type="checkbox" data-s="quizBtns"><span data-i="quizBtns"></span></label>
+    <label class="chk"><input type="checkbox" data-s="quizInter"><span data-i="quizInter"></span></label>
+    <div class="row"><button id="scoreReset" data-i="scoreReset"></button></div>
+    <p class="hint" data-i="quiz_hint"></p>
+  </div></details>
+
+  <details class="sec"><summary data-i="sec_hum"></summary><div class="bd">
+    <label class="chk"><input type="checkbox" data-s="humOn"><span data-i="humOn"></span></label>
+    <p class="hint" data-i="hum_hint"></p>
+    <label class="chk"><input type="checkbox" data-s="humGaze"><span data-i="humGaze"></span></label>
+    <label class="chk"><input type="checkbox" data-s="humBreath"><span data-i="humBreath"></span></label>
+    <label class="chk"><input type="checkbox" data-s="humListen"><span data-i="humListen"></span></label>
+    <label class="chk"><input type="checkbox" data-s="humProsody"><span data-i="humProsody"></span></label>
+    <label class="chk"><input type="checkbox" data-s="humTalk"><span data-i="humTalk"></span></label>
+    <label class="fld" data-i="userName"></label><input type="text" data-s="userName" maxlength="30">
+  </div></details>
+
+  <details class="sec"><summary data-i="sec_pod"></summary><div class="bd">
+    <label class="chk"><input type="checkbox" data-s="podOn"><span data-i="podOn"></span></label>
+    <p class="hint" data-i="pod_hint"></p>
+    <hr class="sep">
+    <label class="chk"><input type="checkbox" data-s="podFeedOn"><span data-i="podFeedOn"></span></label>
+    <label class="fld"><span data-i="podSnippet"></span> <output data-o="podSnippet"></output></label>
+    <input type="range" data-s="podSnippet" min="10" max="300" step="5">
+    <label class="fld"><span data-i="podStart"></span> <output data-o="podStart"></output></label>
+    <input type="range" data-s="podStart" min="0" max="600" step="5">
+    <hr class="sep">
+    <label class="chk"><input type="checkbox" data-s="podEp"><span data-i="podEp"></span></label>
+    <label class="fld" data-i="podShow"></label><input type="text" data-s="podShow">
+    <label class="fld" data-i="podTitle"></label><input type="text" data-s="podTitle">
+    <label class="fld" data-i="podNum"></label><input type="number" min="1" data-s="podNum">
+    <p class="hint" id="epInfo"></p>
+    <div class="row"><button id="epMd" data-i="ep_md"></button><button id="epTxt" data-i="ep_txt"></button><button id="epSrt" data-i="ep_srt"></button><button id="epReset" data-i="ep_reset"></button></div>
+  </div></details>
+
+  <details class="sec"><summary data-i="sec_filter"></summary><div class="bd">
+    <label class="fld" data-i="filterWords"></label><textarea data-s="filter"></textarea>
+    <label class="fld" data-i="glossary"></label><textarea data-s="glossary"></textarea>
+  </div></details>
+
+  <details class="sec"><summary data-i="sec_ai"></summary><div class="bd">
+    <p class="hint" data-i="ai_hint"></p>
+    <label class="fld" data-i="apiKey"></label><input type="password" data-s="apiKey" autocomplete="off" placeholder="sk-…">
+    <label class="fld" data-i="apiModel"></label><input type="text" data-s="apiModel">
+  </div></details>
+
+  <details class="sec"><summary data-i="sec_studio"></summary><div class="bd">
+    <label class="fld" data-i="logoText"></label><input type="text" data-s="logoText">
+    <label class="fld" data-i="logoImg"></label><input type="file" id="logoFile" accept="image/*">
+    <div class="row"><button id="logoClear" data-i="logoClear"></button></div>
+    <label class="chk"><input type="checkbox" data-s="showLower"><span data-i="showLower"></span></label>
+    <label class="chk"><input type="checkbox" data-s="showCaps"><span data-i="showCaps"></span></label>
+    <label class="chk"><input type="checkbox" data-s="miniOn"><span data-i="miniOn"></span></label>
+    <label class="chk"><input type="checkbox" data-s="bgOn"><span data-i="bgOn"></span></label>
+    <label class="chk"><input type="checkbox" data-s="bgAutoMini"><span data-i="bgAutoMini"></span></label>
+    <p class="hint" data-i="bg_hint"></p><p class="hint" id="bgInfo"></p><p class="hint" id="pipInfo"></p>
+    <label class="fld" data-i="theme"></label>
+    <select data-s="theme"><option value="neon" data-i="th_neon"></option><option value="sunset" data-i="th_sunset"></option><option value="ocean" data-i="th_ocean"></option><option value="emerald" data-i="th_emerald"></option><option value="gold" data-i="th_gold"></option></select>
+    <label class="chk"><input type="checkbox" data-s="ambient"><span data-i="ambient"></span></label>
+    <select data-s="ambStyle"><option value="pad" data-i="amb_pad"></option><option value="air" data-i="amb_air"></option></select>
+    <label class="fld"><span data-i="ambVol"></span> <output data-o="ambVol"></output></label>
+    <input type="range" data-s="ambVol" min="0" max="1" step="0.05">
+  </div></details>
+
+  <details class="sec"><summary data-i="sec_data"></summary><div class="bd">
+    <div class="row"><button id="expBtn" data-i="export"></button><button id="impBtn" data-i="import"></button><button id="resetBtn" data-i="reset"></button></div>
+    <input type="file" id="impFile" accept="application/json,.json" hidden>
+    <p class="hint" data-i="exportNote"></p>
+    <p class="hint" data-i="shortcuts"></p>
+  </div></details>
+</aside>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* ============================== Helpers ============================== */
+var PIP={win:null};
+const $=s=>document.querySelector(s)||(PIP.win?PIP.win.document.querySelector(s):null), $$=s=>[...document.querySelectorAll(s)].concat(PIP.win?[...PIP.win.document.querySelectorAll(s)]:[]);
+/* Zeitgeber im Worker: laufen auch weiter, wenn der Tab im Hintergrund liegt */
+const WT=(()=>{let w=null,ok=false,n=0;const cb={};
+  try{w=new Worker(URL.createObjectURL(new Blob(['const m={};onmessage=e=>{const d=e.data;if(d.ping){postMessage("pong");return}if(d.c){clearTimeout(m[d.id]);clearInterval(m[d.id]);delete m[d.id];return}if(d.i){m[d.id]=setInterval(()=>postMessage(d.id),d.ms)}else{m[d.id]=setTimeout(()=>{delete m[d.id];postMessage(d.id)},d.ms)}}'])));
+    w.onmessage=e=>{if(e.data==='pong'){ok=true;return}const f=cb[e.data];if(f)f()};w.onerror=()=>{ok=false};w.postMessage({ping:1})}catch{}
+  return{get ok(){return ok},
+   t(f,ms){if(!ok)return{n:setTimeout(f,ms)};const id=++n;cb[id]=()=>{delete cb[id];f()};w.postMessage({id,ms});return{w:id}},
+   i(f,ms){if(!ok)return{n:setInterval(f,ms)};const id=++n;cb[id]=f;w.postMessage({id,ms,i:1});return{w:id}},
+   c(h){if(!h)return;if(h.n!==undefined){clearTimeout(h.n);clearInterval(h.n)}else{delete cb[h.w];w.postMessage({id:h.w,c:1})}}}})();
+const LASTP=new WeakMap();
+const rnd=(a,b)=>a+Math.random()*(b-a), pick=a=>{if(!Array.isArray(a)||a.length<2)return a[0];let x,n=0;do{x=a[Math.floor(Math.random()*a.length)]}while(x===LASTP.get(a)&&++n<8);LASTP.set(a,x);return x}, clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const CANCEL={c:1}, SKIP={s:1};
+const LANGS={de:{bcp:'de-DE'},tr:{bcp:'tr-TR'},en:{bcp:'en-US'}};
+const LANG_ORDER=['de','tr','en'];
+const LI={de:0,tr:1,en:2};
+
+/* ============================== UI-Texte ============================== */
+const U={
+appTitle:['Aria – Mehrsprachiger KI-Avatar','Aria – Çok Dilli Yapay Zekâ Avatarı','Aria – Multilingual AI Avatar'],
+appSub:['Interaktive TV- & Podcast-Moderation','Etkileşimli TV ve Podcast sunumu','Interactive TV & podcast host'],
+mixShort:['Mix','Karışık','Mix'],
+mix:['Sprach-Mix: Antwortsprache automatisch erkennen','Dil karışımı: yanıt dilini otomatik algıla','Language mix: auto-detect the answer language'],
+cinema:['🎬 Kino-Modus','🎬 Sinema modu','🎬 Cinema mode'],
+exitCinema:['✕ Beenden','✕ Kapat','✕ Exit'],
+live_speaking:['Spricht live','Canlı konuşuyor','Speaking live'],
+live_idle:['Live – hört zu','Canlı – dinliyor','Live – listening'],
+live_standby:['Standby','Beklemede','Standby'],
+paused:['Pausiert','Duraklatıldı','Paused'],
+start:['▶ Sendung starten','▶ Yayını başlat','▶ Start show'],
+pause:['⏸ Pause','⏸ Duraklat','⏸ Pause'],
+resume:['▶ Fortsetzen','▶ Devam','▶ Resume'],
+next:['⏭ Nächstes Thema','⏭ Sonraki konu','⏭ Next topic'],
+stop:['⏹ Beenden','⏹ Bitir','⏹ End'],
+answerPh:['Antwort an Aria tippen …','Aria’ya yanıt yaz …','Type your answer to Aria …'],
+send:['Senden','Gönder','Send'],
+listening:['Ich höre zu …','Dinliyorum …','Listening …'],
+answerIn:['Antwort in','Yanıt süresi','Answer in'],
+sec_source:['Themenquelle (RSS & Audio)','Konu kaynağı (RSS ve ses)','Topic source (RSS & audio)'],
+sec_topics:['Themenliste','Konu listesi','Topic list'],
+sec_lang:['Sprache, Mikrofon & Stimme','Dil, mikrofon ve ses','Language, mic & voice'],
+sec_show:['Moderation & Ablauf','Moderasyon ve akış','Hosting & flow'],
+sec_filter:['Filter & Glossar','Filtre ve sözlük','Filters & glossary'],
+sec_ai:['KI-Modus (optional, OpenAI)','Yapay zekâ modu (isteğe bağlı)','AI mode (optional, OpenAI)'],
+sec_studio:['Studio & Logo','Stüdyo ve logo','Studio & logo'],
+sec_data:['Speichern, Export & Import','Kaydet, dışa/içe aktar','Save, export & import'],
+cat:['Kategorie','Kategori','Category'],
+feed:['Feed','Akış','Feed'],
+loadStart:['Feed laden & Sendung starten','Akışı yükle ve yayını başlat','Load feed & start show'],
+feedHint:['Läuft ein Feed nicht, wird automatisch über Proxys geladen; sonst gibt es Demo-Themen.','Akış açılmazsa vekil sunucular denenir; olmazsa demo konular yüklenir.','If a feed fails, proxies are tried; otherwise demo topics are loaded.'],
+custom_t:['Eigener RSS-Feed','Kendi RSS akışın','Custom RSS feed'],
+c_name:['Name','Ad','Name'],c_url:['https://…/feed.xml','https://…/feed.xml','https://…/feed.xml'],
+add:['Hinzufügen','Ekle','Add'],del:['✕','✕','✕'],
+audio_t:['MP3 / Audio als Gesprächsthema','MP3 / ses dosyasını konu olarak kullan','MP3 / audio as a topic'],
+audio_listen:['Abspielen & per Mikrofon mitschreiben','Oynat ve mikrofonla yazıya dök','Play & transcribe via microphone'],
+audio_hint:['Mit OpenAI-Key wird per Whisper transkribiert (max. 25 MB). Ohne Key: ID3-Tags + Browser-Fallback (Datei läuft über Lautsprecher, das Mikrofon schreibt mit).','OpenAI anahtarı varsa Whisper ile yazıya dökülür (en fazla 25 MB). Yoksa ID3 etiketleri + tarayıcı yedeği (hoparlörden çalar, mikrofon dinler).','With an OpenAI key the file is transcribed via Whisper (max 25 MB). Without: ID3 tags + browser fallback (plays through speakers, mic listens).'],
+ai_hint:['Ohne Key arbeitet Aria mit Vorlagen. Mit Key formuliert ein Sprachmodell Zusammenfassung, Nachfragen und Meinung wirklich frei. Der Key bleibt nur in diesem Browser.','Anahtar yoksa Aria şablon kullanır. Anahtarla bir dil modeli özet, soru ve görüşü serbestçe yazar. Anahtar yalnızca bu tarayıcıda kalır.','Without a key Aria uses templates. With a key a language model freely writes summary, follow-ups and opinion. The key stays in this browser only.'],
+apiKey:['OpenAI-API-Key','OpenAI API anahtarı','OpenAI API key'],
+apiModel:['Modell','Model','Model'],
+reactMs:['Reaktionszeit der Spracherkennung (Stille bis Ende)','Konuşma tanıma tepki süresi (sessizlik)','Speech-recognition reaction time (silence)'],
+mic:['Mikrofon-Antworten aktivieren','Mikrofonla yanıtı etkinleştir','Enable microphone answers'],
+autoTrans:['RSS-Themen automatisch in Zielsprache übersetzen','RSS konularını hedef dile otomatik çevir','Auto-translate RSS topics to target language'],
+voice:['Stimme','Ses','Voice'],voiceAuto:['Automatisch (natürlichste)','Otomatik (en doğal)','Automatic (most natural)'],
+pitch:['Stimmhöhe','Ses tonu','Pitch'],rate:['Sprechtempo','Konuşma hızı','Speech rate'],
+natural:['Natürliche Satzmelodie, Pausen & Füllwörter','Doğal tonlama, duraklar ve dolgu sözcükleri','Natural intonation, pauses & filler words'],
+testVoice:['🔊 Stimme testen','🔊 Sesi dene','🔊 Test voice'],
+talk:['Gesprächsstil','Konuşma tarzı','Conversation style'],
+talk_podcast:['Lockerer Podcast-Talk','Rahat podcast sohbeti','Casual podcast talk'],
+talk_debate:['Kritische Debatte','Eleştirel tartışma','Critical debate'],
+talk_quiz:['Quiz-Modus','Quiz modu','Quiz mode'],
+greetStyle:['Begrüßung & Abschied','Karşılama ve veda','Greeting & farewell'],
+greet_professional:['Professionell','Profesyonel','Professional'],greet_casual:['Locker','Rahat','Casual'],greet_energetic:['Energiegeladen','Enerjik','Energetic'],
+len:['Länge der Moderation','Sunum uzunluğu','Moderation length'],
+len_short:['Kurze, knackige Schlagzeilen','Kısa, çarpıcı başlıklar','Short, punchy headlines'],len_long:['Ausführliche Moderation','Ayrıntılı sunum','Detailed moderation'],
+greetNew:['Zuschauer bei neuem Feed begrüßen','Yeni akışta izleyicileri karşıla','Greet viewers when a new feed starts'],
+stepSummary:['1 · Thema in eigenen Worten zusammenfassen','1 · Konuyu kendi sözleriyle özetle','1 · Summarize topic in own words'],
+stepQuestion:['1 · Offene Frage ans Publikum stellen','1 · İzleyiciye açık soru sor','1 · Ask the audience an open question'],
+stepReact:['2 · Auf Antworten eingehen & nachhaken','2 · Yanıta değin ve derinleştir','2 · Respond to answers & follow up'],
+stepClosing:['3 · Countdown & Abschluss (A/B/C)','3 · Geri sayım ve kapanış (A/B/C)','3 · Countdown & closing (A/B/C)'],
+auto:['Auto-Moderation (automatisch zum nächsten Thema)','Otomatik sunum (sonraki konuya geç)','Auto-moderation (advance automatically)'],
+loop:['4 · Endlos-Sendemodus (Loop)','4 · Sonsuz yayın modu (döngü)','4 · Endless broadcast mode (loop)'],
+countdown:['Countdown (Sekunden)','Geri sayım (saniye)','Countdown (seconds)'],
+closing:['Abschluss nach Countdown','Geri sayımdan sonra kapanış','Closing after countdown'],
+closing_A:['A · Arias eigene Meinung','A · Aria’nın kendi görüşü','A · Aria’s own opinion'],
+closing_B:['B · Zuschauer-Dank & nächstes Thema','B · İzleyiciye teşekkür ve sonraki konu','B · Thank viewers & next topic'],
+closing_C:['C · Meinung, dann Dank & weiter','C · Görüş, sonra teşekkür ve devam','C · Opinion, then thanks & next'],
+expr_t:['Mimik testen','Mimikleri dene','Test expressions'],
+expr_friendly:['Freundlich','Güler yüzlü','Friendly'],expr_thinking:['Nachdenklich','Düşünceli','Thoughtful'],expr_wink:['Zwinkernd','Göz kırpan','Winking'],expr_surprised:['Überrascht','Şaşırmış','Surprised'],
+filterWords:['Unerwünschte Wörter (Komma oder Zeile)','İstenmeyen sözcükler (virgül veya satır)','Unwanted words (comma or line)'],
+glossary:['Glossar: Begriffe, die nie übersetzt werden (Komma oder Zeile)','Sözlük: asla çevrilmeyecek terimler (virgül veya satır)','Glossary: terms never translated (comma or line)'],
+logoText:['Sender-/Kanal-Logo (Text)','Kanal logosu (metin)','Channel logo (text)'],
+logoImg:['Logo-Bild hochladen','Logo görseli yükle','Upload logo image'],logoClear:['Bild entfernen','Görseli kaldır','Remove image'],
+showLower:['Bauchbinde / Ticker anzeigen','Alt bant / kayan yazı göster','Show lower third / ticker'],
+showCaps:['Untertitel anzeigen','Altyazı göster','Show captions'],
+export:['⬇ JSON exportieren','⬇ JSON dışa aktar','⬇ Export JSON'],import:['⬆ JSON importieren','⬆ JSON içe aktar','⬆ Import JSON'],reset:['Zurücksetzen','Sıfırla','Reset'],
+exportNote:['Gespeichert werden Einstellungen, eigene Feeds, Logo und Glossar. Der API-Key wird nicht exportiert.','Ayarlar, özel akışlar, logo ve sözlük kaydedilir. API anahtarı dışa aktarılmaz.','Settings, custom feeds, logo and glossary are saved. The API key is not exported.'],
+shortcuts:['Tastenkürzel: Leertaste = Pause/Fortsetzen · Pfeil rechts = nächstes Thema · M = Mini-Fenster','Kısayollar: Boşluk = duraklat/devam · Sağ ok = sonraki konu · M = mini pencere','Shortcuts: Space = pause/resume · Right arrow = next topic · M = mini window'],
+topics_empty:['Noch keine Themen geladen.','Henüz konu yüklenmedi.','No topics loaded yet.'],
+cat_all:['Alle','Hepsi','All'],cat_general:['Allgemein / Gündem','Gündem / Genel','General'],cat_economy:['Wirtschaft / Ekonomi','Ekonomi','Business'],
+cat_science:['Wissenschaft & Technik','Bilim & Teknoloji','Science & Tech'],cat_sport:['Sport / Spor','Spor','Sport'],cat_culture:['Kultur','Kültür','Culture'],
+cat_health:['Gesundheit','Sağlık','Health'],cat_entertainment:['Unterhaltung','Eğlence','Entertainment'],
+m_loading:['Lade Feed …','Akış yükleniyor …','Loading feed …'],
+m_feedErr:['Feed nicht erreichbar – Demo-Themen geladen.','Akışa ulaşılamadı – demo konular yüklendi.','Feed unreachable – demo topics loaded.'],
+m_noTopics:['Keine Themen (Filter zu streng?).','Konu yok (filtre çok sıkı mı?).','No topics (filter too strict?).'],
+m_micDenied:['Mikrofon nicht verfügbar – bitte Antworten tippen.','Mikrofon kullanılamıyor – lütfen yazın.','Microphone unavailable – please type your answers.'],
+m_srNo:['Dieser Browser hat keine Spracherkennung (Chrome/Edge nutzen).','Bu tarayıcıda konuşma tanıma yok (Chrome/Edge kullanın).','No speech recognition in this browser (use Chrome/Edge).'],
+m_imported:['Import erfolgreich.','İçe aktarma başarılı.','Import successful.'],m_importErr:['Import fehlgeschlagen.','İçe aktarma başarısız.','Import failed.'],
+m_trErr:['Übersetzung gerade nicht verfügbar – Originaltext wird genutzt.','Çeviri şu an yok – özgün metin kullanılacak.','Translation unavailable – using original text.'],
+m_whisper:['Transkribiere Audio …','Ses yazıya dökülüyor …','Transcribing audio …'],
+m_whisperErr:['Whisper-Transkription fehlgeschlagen.','Whisper yazıya dökme başarısız.','Whisper transcription failed.'],
+m_audioAdded:['Audio als Thema hinzugefügt.','Ses konu olarak eklendi.','Audio added as topic.'],
+m_aiErr:['KI-Anfrage fehlgeschlagen – Aria nutzt Vorlagen.','YZ isteği başarısız – Aria şablon kullanıyor.','AI request failed – Aria uses templates.'],
+m_listenDone:['Mitschrift fertig und als Thema übernommen.','Yazıya dökme bitti, konuya eklendi.','Transcript finished and applied to the topic.'],
+m_langSwitch:['Sprache erkannt:','Dil algılandı:','Language detected:'],
+m_confirmReset:['Alle Einstellungen, Feeds, Logo und Glossar löschen?','Tüm ayarlar, akışlar, logo ve sözlük silinsin mi?','Delete all settings, feeds, logo and glossary?'],
+m_noAudio:['Erst eine Audiodatei wählen.','Önce bir ses dosyası seçin.','Pick an audio file first.'],
+tagTopic:['Thema','Konu','Topic'],
+sec_hum:['Menschlichkeit','İnsansılık','Human touch'],humShort:['Menschlich','İnsansı','Human'],
+humOn:['Menschlichere Aria aktiv (Hauptschalter)','İnsansı Aria etkin (ana anahtar)','More human Aria on (master switch)'],
+hum_hint:['Alles hier lässt sich einzeln abschalten. Aus = Aria verhält sich wie vorher.','Buradaki her şey tek tek kapatılabilir. Kapalı = Aria eskisi gibi davranır.','Everything here can be switched off individually. Off = Aria behaves as before.'],
+humGaze:['Lebendige Augen: wandernder Blick, Doppel-Blinzeln, Blick zum Co-Host','Canlı gözler: dolaşan bakış, çift göz kırpma, ortak sunucuya bakış','Lively eyes: wandering gaze, double blinks, looking at the co-host'],
+humBreath:['Atmung und leichte Körperbewegung','Nefes alma ve hafif vücut hareketi','Breathing and subtle body motion'],
+humListen:['Zuhören: Kopf neigen, Augenbrauen heben, Nicken','Dinleme: başı yatırma, kaş kaldırma, başı sallama','Listening: head tilt, raised brows, nodding'],
+humProsody:['Gefühle: Mimik und Tonfall passen zur Nachricht (kein Applaus bei traurigen Themen)','Duygu: mimik ve ton habere uyar (üzücü konularda alkış yok)','Emotion: face and tone match the news (no applause on sad topics)'],
+humTalk:['Natürliche Sprache: Tageszeit-Gruß, Mitgefühl, Name, Rückbezug, Lachen, Zögern','Doğal konuşma: günün saatine göre selam, empati, isim, geri gönderme, gülme, tereddüt','Natural speech: time-of-day greeting, empathy, name, call-backs, laughter, hesitation'],
+userName:['Dein Name (Aria spricht dich damit an, optional)','Adın (Aria sana bu isimle hitap eder, isteğe bağlı)','Your name (Aria addresses you by it, optional)'],
+expr_joy:['Fröhlich','Neşeli','Joyful'],expr_concerned:['Besorgt','Endişeli','Concerned'],
+
+pip_diag:['Mini-Fenster: Fenster-PiP {a} · Video-PiP {b} · Sicherer Kontext {c}','Mini pencere: pencere-PiP {a} · video-PiP {b} · güvenli bağlam {c}','Mini window: window PiP {a} · video PiP {b} · secure context {c}'],
+pip_embed:[' · ⚠ Seite ist eingebettet (Vorschau) – bitte die Datei direkt im Browser öffnen',' · ⚠ Sayfa gömülü (önizleme) – lütfen dosyayı doğrudan tarayıcıda aç',' · ⚠ page is embedded (preview) – please open the file directly in the browser'],
+pip_err:[' · Letzter Fehler: ',' · Son hata: ',' · Last error: '],
+
+bgShort:['Hintergrund','Arka plan','Background'],
+bgOn:['Hintergrund-Betrieb aktiv (läuft weiter, wenn du ein anderes Programm öffnest)','Arka plan modu etkin (başka bir program açınca da çalışmaya devam eder)','Background mode on (keeps running when you open another program)'],
+bgAutoMini:['Beim Verlassen des Tabs Mini-Fenster öffnen (Chrome, experimentell)','Sekmeden çıkınca mini pencere aç (Chrome, deneysel)','Open mini window when leaving the tab (Chrome, experimental)'],
+bg_hint:['Hält die Sendung wach, wenn der Tab im Hintergrund liegt: Wach-Sperre, ein unhörbares Audiosignal sowie Medientasten und Mediensteuerung des Systems. Browser dürfen Hintergrund-Tabs trotzdem bremsen – am sichersten ist das Mini-Fenster.','Sekme arka plandayken yayını canlı tutar: uyanık kilit, duyulmayan bir ses sinyali ve sistemin medya tuşları/kontrolü. Tarayıcılar arka plan sekmelerini yine de yavaşlatabilir – en güvenlisi mini penceredir.','Keeps the show alive while the tab is in the background: wake lock, an inaudible audio signal and the system media keys/controls. Browsers may still throttle background tabs – the mini window is the safest option.'],
+bg_info:['Hintergrund-Betrieb: Wach-Sperre {a} · Stilles Audio {b} · Mediensteuerung {c}','Arka plan modu: uyanık kilit {a} · sessiz ses {b} · medya kontrolü {c}','Background mode: wake lock {a} · silent audio {b} · media controls {c}'],
+bg_idle:['Hintergrund-Betrieb wird aktiv, sobald die Sendung läuft.','Arka plan modu yayın başlayınca etkinleşir.','Background mode becomes active once the show is running.'],
+
+tagPodcast:['Podcast','Podcast','Podcast'],cat_podcast:['Podcasts','Podcast’ler','Podcasts'],live_audio:['Podcast läuft','Podcast çalıyor','Podcast playing'],
+sec_pod:['Podcast','Podcast','Podcast'],podShort:['Podcast','Podcast','Podcast'],
+podOn:['Podcast-Funktionen aktiv (Hauptschalter)','Podcast özellikleri etkin (ana anahtar)','Podcast features on (master switch)'],
+pod_hint:['Hauptschalter für alles Podcast-Spezifische. Die beiden Bereiche darunter lassen sich zusätzlich einzeln ein- und ausschalten.','Podcast’e özel her şey için ana anahtar. Aşağıdaki iki bölüm ayrıca tek tek açılıp kapatılabilir.','Master switch for everything podcast-specific. The two areas below can also be switched individually.'],
+podFeedOn:['Podcast-Feeds besprechen: Folge vorstellen, Hörprobe abspielen, kommentieren','Podcast akışlarını konuş: bölümü tanıt, örnek dinlet, yorumla','Discuss podcast feeds: introduce episode, play sample, comment'],
+podSnippet:['Länge der Hörprobe','Dinleme örneği süresi','Length of listening sample'],podStart:['Start der Hörprobe (überspringt das Intro)','Örneğin başlangıcı (girişi atlar)','Start of sample (skips the intro)'],
+podEp:['Folgen-Ablauf: Intro, Kapitel, Outro & Aufzeichnung für den Export','Bölüm akışı: giriş, bölümler, kapanış ve dışa aktarma kaydı','Episode flow: intro, chapters, outro & recording for export'],
+podShow:['Name des Podcasts','Podcast adı','Podcast name'],podTitle:['Titel der Folge (optional)','Bölüm başlığı (isteğe bağlı)','Episode title (optional)'],podNum:['Folgennummer','Bölüm numarası','Episode number'],
+ep_md:['⬇ Shownotes (.md)','⬇ Show notları (.md)','⬇ Show notes (.md)'],ep_txt:['⬇ Transkript (.txt)','⬇ Transkript (.txt)','⬇ Transcript (.txt)'],ep_srt:['⬇ Untertitel (.srt)','⬇ Altyazı (.srt)','⬇ Subtitles (.srt)'],ep_reset:['Folge zurücksetzen','Bölümü sıfırla','Reset episode'],
+ep_info:['Aufnahme: {l} Zeilen · {c} Kapitel · {d}','Kayıt: {l} satır · {c} bölüm · {d}','Recording: {l} lines · {c} chapters · {d}'],
+m_epEmpty:['Noch nichts aufgezeichnet – starte eine Sendung bei aktivem Folgen-Ablauf.','Henüz kayıt yok – bölüm akışı açıkken bir yayın başlat.','Nothing recorded yet – start a show with episode flow switched on.'],
+ep_chapters:['Kapitel','Bölümler','Chapters'],ep_sources:['Quellen','Kaynaklar','Sources'],ep_transcript:['Transkript','Transkript','Transcript'],ep_aired:['Gesendet am','Yayın tarihi','Aired on'],ep_host:['Moderation','Sunucu','Host'],ep_ep:['Folge','Bölüm','Episode'],ep_cohost:['Co-Host','Ortak sunucu','Co-host'],epUser:['Zuschauer','İzleyici','Viewer'],ep_score:['Quiz-Punktestand','Quiz puanı','Quiz score'],
+
+miniOn:['Mini-Fenster-Funktion aktiv (Taste M)','Mini pencere özelliği etkin (M tuşu)','Mini-window feature on (key M)'],
+
+pipShort:['Mini-Fenster','Mini pencere','Mini window'],pipTip:['Aria als schwebendes Mini-Fenster (Chrome/Edge: immer im Vordergrund)','Aria’yı yüzen mini pencerede aç (Chrome/Edge: her zaman üstte)','Aria as a floating mini window (Chrome/Edge: always on top)'],
+pipPH:['Aria läuft im Mini-Fenster.','Aria mini pencerede çalışıyor.','Aria is running in the mini window.'],pipBack:['Zurückholen','Geri getir','Bring back'],pip_ph:['Antwort …','Yanıt …','Answer …'],
+m_pipFail:['Mini-Fenster konnte nicht geöffnet werden (Pop-ups erlaubt?).','Mini pencere açılamadı (açılır pencerelere izin verildi mi?).','Could not open the mini window (pop-ups allowed?).'],
+
+sec_pq:['Umfragen & Quiz mit Punktestand','Anketler ve puanlı quiz','Polls & quiz with score'],pollShort:['Umfrage','Anket','Poll'],scoreShort:['Punkte','Puan','Score'],
+pollOn:['Umfragen aktiv','Anketler etkin','Polls on'],pollEvery:['Umfrage bei …','Anket sıklığı','Poll frequency'],pe_1:['Jedem Thema','Her konuda','Every topic'],pe_2:['Jedem 2. Thema','Her 2. konuda','Every 2nd topic'],pe_3:['Jedem 3. Thema','Her 3. konuda','Every 3rd topic'],
+pollSec:['Abstimmungszeit','Oylama süresi','Voting time'],
+poll_hint:['Jeder Klick (oder Taste 1–4) zählt als eine Stimme. Aria wertet am Ende aus und kommentiert das Ergebnis.','Her tıklama (veya 1–4 tuşu) bir oy sayılır. Aria sonunda değerlendirir ve yorumlar.','Every click (or key 1–4) counts as one vote. Aria evaluates and comments on the result at the end.'],
+pollCustom:['Eigene Umfrage','Kendi anketin','Your own poll'],pollQ_ph:['Frage der Umfrage …','Anket sorusu …','Poll question …'],pollOpts_ph:['Antworten, eine pro Zeile (2–4)','Cevaplar, her satıra bir tane (2–4)','Answers, one per line (2–4)'],
+pollStart:['Eigene Umfrage jetzt starten','Kendi anketini şimdi başlat','Start your poll now'],
+scoreOn:['Punktestand anzeigen & zählen','Puan durumunu göster ve say','Show & count score'],quizBtns:['Quiz: Antwortknöpfe einblenden (Multiple Choice)','Quiz: cevap düğmelerini göster (çoktan seçmeli)','Quiz: show answer buttons (multiple choice)'],
+quizInter:['Zwischendurch Quizfrage (jedes 3. Thema)','Arada quiz sorusu (her 3. konuda)','Quiz question in between (every 3rd topic)'],scoreReset:['Punktestand zurücksetzen','Puanı sıfırla','Reset score'],
+quiz_hint:['Den vollen Quiz-Modus wählst du unter Gesprächsstil. Antworten geht per Klick, Taste 1–4, Mikrofon oder Text.','Tam quiz modunu konuşma tarzından seçersin. Tıklama, 1–4 tuşu, mikrofon veya metinle cevaplanır.','Pick the full quiz mode under conversation style. Answer by click, key 1–4, microphone or text.'],
+pollTag:['UMFRAGE','ANKET','POLL'],quizTag:['QUIZ','QUIZ','QUIZ'],pollVote:['Abstimmen','Oy ver','Vote'],pts:['Punkte','puan','pts'],streak:['Serie','Seri','Streak'],
+m_pollOff:['Bitte zuerst Umfragen einschalten.','Önce anketleri aç.','Please switch polls on first.'],m_pollBad:['Bitte eine Frage und mindestens 2 Antworten eingeben.','Lütfen bir soru ve en az 2 cevap gir.','Please enter a question and at least 2 answers.'],m_pollQueued:['Die Umfrage startet nach dem aktuellen Satz.','Anket mevcut cümleden sonra başlayacak.','The poll starts after the current sentence.'],
+
+sec_av:['Avatar & Co-Host','Avatar ve ortak sunucu','Avatar & co-host'],sec_sfx:['Geräusche & Soundboard','Sesler ve soundboard','Sounds & soundboard'],sec_brk:['Eilmeldungs-Modus','Son dakika modu','Breaking-news mode'],
+coShort:['Co-Host','Ortak sunucu','Co-host'],sfxShort:['Sound','Ses','Sound'],brkShort:['Eilmeldung','Son dakika','Breaking'],
+avOn:['Avatar-Anpassung aktiv (aus = Original-Aria)','Avatar özelleştirme etkin (kapalı = orijinal Aria)','Avatar customisation on (off = original Aria)'],
+avHair:['Haarfarbe','Saç rengi','Hair colour'],hair_brown:['Braun (Original)','Kahverengi (orijinal)','Brown (original)'],hair_black:['Schwarz','Siyah','Black'],hair_blonde:['Blond','Sarı','Blonde'],hair_red:['Rot','Kızıl','Red'],hair_violet:['Violett','Mor','Violet'],
+avStyle:['Frisur','Saç stili','Hairstyle'],st_long:['Lang mit Seitenscheitel (Original)','Uzun, yandan ayrık (orijinal)','Long, side parting (original)'],st_bob:['Bob (kinnlang)','Küt saç (çene boyu)','Bob (chin length)'],st_pony:['Zopf','At kuyruğu','Ponytail'],
+avPhones:['Kopfhörer','Kulaklık','Headphones'],ph_violet:['Dunkelgrau / Violett (Original)','Koyu gri / mor (orijinal)','Dark grey / violet (original)'],ph_white:['Weiß / Cyan','Beyaz / camgöbeği','White / cyan'],ph_pink:['Schwarz / Pink','Siyah / pembe','Black / pink'],ph_green:['Grau / Grün','Gri / yeşil','Grey / green'],ph_orange:['Grau / Orange','Gri / turuncu','Grey / orange'],
+avOutfit:['Outfit','Kıyafet','Outfit'],of_dark:['Studio-Dunkel (Original)','Stüdyo koyu (orijinal)','Studio dark (original)'],of_violet:['Violett','Mor','Violet'],of_bordeaux:['Bordeaux','Bordo','Burgundy'],of_white:['Weiß','Beyaz','White'],of_emerald:['Smaragd','Zümrüt','Emerald'],
+coOn:['Co-Host einblenden','Ortak sunucuyu göster','Show co-host'],coName:['Name des Co-Hosts','Ortak sunucunun adı','Co-host name'],
+coComment:['Co-Host kommentiert die Zusammenfassung','Ortak sunucu özeti yorumlar','Co-host comments on the summary'],coOpinion:['Co-Host gibt eine Gegenmeinung','Ortak sunucu karşı görüş bildirir','Co-host gives a counter-opinion'],
+co_hint:['Der Co-Host hat eine eigene, möglichst männliche Stimme (Browser, Azure oder Piper).','Ortak sunucunun kendine ait, mümkünse erkek bir sesi vardır (tarayıcı, Azure veya Piper).','The co-host has his own, preferably male voice (browser, Azure or Piper).'],
+sfxOn:['Geräusche aktiv','Sesler etkin','Sounds on'],sfxVol:['Lautstärke der Geräusche','Ses efektleri seviyesi','Sound volume'],
+sfxJingle:['Jingle zu Beginn und Ende','Başta ve sonda jingle','Jingle at start and end'],sfxTopic:['Signalton beim Themenwechsel','Konu değişiminde sinyal sesi','Chime on topic change'],sfxApplause:['Applaus nach dem Zuschauer-Dank','İzleyici teşekküründen sonra alkış','Applause after thanking viewers'],
+sfx_board:['Soundboard (manuell)','Soundboard (elle)','Soundboard (manual)'],sfx_ding:['Ding','Ding','Ding'],sfx_jingle:['Jingle','Jingle','Jingle'],sfx_gong:['Gong','Gong','Gong'],sfx_applause:['Applaus','Alkış','Applause'],sfx_alarm:['Alarm','Alarm','Alarm'],
+m_sfxOff:['Geräusche sind ausgeschaltet.','Sesler kapalı.','Sounds are switched off.'],
+brkOn:['Eilmeldungs-Modus (Laufband oben)','Son dakika modu (üstte kayan şerit)','Breaking-news mode (ticker on top)'],brkFeed:['Quelle der Schlagzeilen','Başlık kaynağı','Headline source'],
+brkAnnounce:['Aria verliest zwischendurch Eilmeldungen (alle 3 Themen)','Aria arada son dakika okur (her 3 konuda bir)','Aria reads breaking news in between (every 3 topics)'],
+brkManual:['Eigene Eilmeldung','Kendi son dakika haberin','Your own breaking news'],brk_ph:['Text der Eilmeldung …','Son dakika metni …','Breaking news text …'],brkNow:['Jetzt senden','Şimdi gönder','Send now'],
+brkLabel:['EILMELDUNG','SON DAKİKA','BREAKING'],m_brkOff:['Bitte zuerst den Eilmeldungs-Modus einschalten.','Önce son dakika modunu aç.','Please switch on breaking-news mode first.'],m_brkQueued:['Wird nach dem aktuellen Satz gesendet.','Mevcut cümleden sonra yayınlanacak.','Will go out after the current sentence.'],
+ft_one:['Gewählten Feed testen','Seçili akışı test et','Test selected feed'],ft_all:['Alle Feeds der Kategorie testen','Kategorideki tüm akışları test et','Test all feeds in category'],
+ft_testing:['teste …','test ediliyor …','testing …'],ft_fail:['nicht erreichbar','ulaşılamıyor','unreachable'],ft_items:['Themen','konu','topics'],ft_alt:['Ersatz','Yedek','Alternative'],
+
+sec_tts:['HQ-Stimme (Azure / Piper)','HQ ses (Azure / Piper)','HQ voice (Azure / Piper)'],
+ttsShort:['HQ-Stimme','HQ ses','HQ voice'],
+ttsBtnTip:['HQ-Stimme an/aus (aus = Browser-Stimme)','HQ ses aç/kapat (kapalı = tarayıcı sesi)','HQ voice on/off (off = browser voice)'],
+ttsOn:['HQ-Stimme aktiv (aus = normale Browser-Stimme)','HQ ses etkin (kapalı = normal tarayıcı sesi)','HQ voice active (off = normal browser voice)'],
+tts_hint:['Jederzeit an- und ausschaltbar, auch über den Knopf oben. Bei Fehlern wechselt Aria automatisch zur Browser-Stimme.','İstediğin zaman açılıp kapatılabilir (üstteki düğme de). Hata olursa Aria otomatik olarak tarayıcı sesine geçer.','Can be switched on and off any time, also via the button at the top. On errors Aria falls back to the browser voice automatically.'],
+ttsEngine:['Engine','Motor','Engine'],eng_piper:['Piper (lokal im Browser, kostenlos)','Piper (tarayıcıda yerel, ücretsiz)','Piper (local in browser, free)'],
+azKey:['Azure Speech Key','Azure Speech anahtarı','Azure Speech key'],azRegion:['Azure-Region','Azure bölgesi','Azure region'],
+az_hint:['Der Key bleibt nur in diesem Browser und wird nicht exportiert. Azure bietet laut Preisliste ein kostenloses Kontingent (F0, ca. 500.000 Zeichen pro Monat) – bitte aktuell prüfen.','Anahtar yalnızca bu tarayıcıda kalır ve dışa aktarılmaz. Azure fiyat listesine göre ücretsiz bir kota sunar (F0, ayda yaklaşık 500.000 karakter) – lütfen güncel durumu kontrol et.','The key stays in this browser only and is not exported. According to its price list Azure offers a free tier (F0, about 500,000 characters per month) – please check current terms.'],
+pip_hint:['Läuft lokal im Browser, ohne Konto. Beim ersten Mal lädt jede Stimme ca. 20–60 MB. Das Tempo wirkt, die Stimmhöhe nicht. Türkisch derzeit nur männliche Stimmen. Die Bibliothek kommt von einem CDN, du brauchst also Internet.','Tarayıcıda yerel çalışır, hesap gerekmez. İlk kullanımda her ses yaklaşık 20–60 MB indirir. Hız etkilenir, ses tonu etkilenmez. Türkçede şu an yalnızca erkek sesleri var. Kütüphane bir CDN üzerinden gelir, internet gerekir.','Runs locally in the browser, no account. The first use downloads about 20–60 MB per voice. Rate applies, pitch does not. Turkish currently has male voices only. The library comes from a CDN, so you need internet.'],
+ttsVoice:['HQ-Stimme wählen','HQ ses seç','Choose HQ voice'],
+m_ttsFail:['HQ-Stimme nicht verfügbar – Browser-Stimme wird genutzt:','HQ ses kullanılamıyor – tarayıcı sesi kullanılıyor:','HQ voice unavailable – using browser voice:'],
+m_piperDl:['Piper-Stimme wird geladen','Piper sesi yükleniyor','Loading Piper voice'],m_piperOk:['Piper-Stimme bereit.','Piper sesi hazır.','Piper voice ready.'],
+m_azNoKey:['Für Azure fehlt noch der Key (Bereich HQ-Stimme).','Azure için anahtar eksik (HQ ses bölümü).','Azure key missing (HQ voice section).'],
+
+text_t:['Eigener Text als Gesprächsthema','Kendi metnin konu olarak','Your own text as a topic'],
+text_title_ph:['Titel (optional)','Başlık (isteğe bağlı)','Title (optional)'],
+text_body_ph:['Text, Notizen oder Stichpunkte hier einfügen …','Metni, notları veya maddeleri buraya yapıştır …','Paste text, notes or bullet points here …'],
+text_add:['Zur Themenliste','Konu listesine ekle','Add to topic list'],text_now:['Hinzufügen & jetzt besprechen','Ekle ve şimdi konuş','Add & discuss now'],
+text_hint:['Die Sprache wird automatisch erkannt; bei abweichender Sprache übersetzt Aria, wenn die Übersetzung aktiv ist.','Dil otomatik algılanır; farklıysa ve çeviri açıksa Aria çevirir.','Language is detected automatically; if it differs, Aria translates when translation is on.'],
+tagText:['Eigener Text','Kendi metin','Own text'],m_textEmpty:['Bitte zuerst einen Text eingeben.','Önce bir metin girin.','Please enter some text first.'],m_textAdded:['Text als Thema hinzugefügt.','Metin konu olarak eklendi.','Text added as topic.'],
+tagAudio:['Audio','Ses','Audio'],
+theme:['Farb-Theme der Bauchbinde','Alt bant renk teması','Lower-third colour theme'],
+th_neon:['Neon (Violett/Magenta)','Neon (mor/macenta)','Neon (violet/magenta)'],th_sunset:['Sonnenuntergang','Gün batımı','Sunset'],th_ocean:['Ozean','Okyanus','Ocean'],th_emerald:['Smaragd','Zümrüt','Emerald'],th_gold:['Gold','Altın','Gold'],
+ambient:['Leises Hintergrund-Ambiente','Sessiz fon ambiyansı','Quiet background ambience'],
+amb_pad:['Studio-Pad (weiche Akkorde)','Stüdyo pad (yumuşak akorlar)','Studio pad (soft chords)'],amb_air:['Raumluft (sanftes Rauschen)','Oda havası (hafif fısıltı)','Room air (soft noise)'],
+ambVol:['Ambiente-Lautstärke','Ambiyans ses seviyesi','Ambience volume']
+};
+const t=k=>{const a=U[k];return a?a[LI[S.set.lang]]:k};
+
+/* ============================== Sprech-Bausteine ============================== */
+const PH={
+de:{langName:'German',
+ greet:{professional:['Guten Tag und herzlich willkommen im Studio. Ich bin Aria, und ich führe Sie heute durch die wichtigsten Themen.'],casual:['Hey, schön, dass ihr da seid! Ich bin Aria – lehnt euch zurück, wir legen gleich los.'],energetic:['Hallo und willkommen, ihr Lieben! Ich bin Aria, und heute wird es richtig spannend – los geht’s!']},
+ bye:{professional:['Das war es für heute. Vielen Dank für Ihre Aufmerksamkeit, und auf Wiedersehen.'],casual:['Das war es von mir – macht’s gut und bis zum nächsten Mal!'],energetic:['Und damit ist Schluss für heute! Danke euch, bleibt neugierig, bis bald!']},
+ filler:['Hmm, weißt du…','Also…','Na ja…'],
+ intro:{podcast:['Spannend, was heute reinkommt: {title}.','Schauen wir auf ein neues Thema: {title}.'],debate:['Hier ist ein Thema, bei dem sich die Geister scheiden: {title}.'],quiz:['Zeit fürs Quiz-Thema: {title}.']},
+ audioIntro:['Wir haben eine Audiodatei im Programm: {title}.'],
+ conn:['Kurz gesagt:','Im Kern heißt das:','Außerdem:','Und noch ein Punkt:'],src:'Das meldet {src}.',
+ q:{podcast:['Was meinst du dazu – wie siehst du das?','Mich würde interessieren, wie ihr das seht. Was ist eure Meinung?'],debate:['Ganz offen gefragt: Ist das wirklich eine gute Entwicklung, oder sollten wir skeptisch sein?']},
+ ack:['Danke für deine Antwort, das ist ein guter Gedanke.','Interessant, so habe ich das noch gar nicht betrachtet.'],
+ ackKw:['Danke für deine Antwort! Dass du {kw} erwähnst, finde ich spannend.','Interessant – {kw} ist tatsächlich ein wichtiger Punkt.'],
+ follow:['Und was glaubst du, was daraus für den Alltag folgt?','Wo würdest du da die Grenze ziehen?','Was hat dich an dem Thema am meisten überrascht?'],
+ brief:['Danke, das rundet das Thema schön ab.','Gut auf den Punkt gebracht, vielen Dank.'],
+ op:{podcast:['Nach meiner Meinung ist {kw} ein Thema, das wir ernster nehmen sollten, als es auf den ersten Blick wirkt.','Ich sehe das so, dass {kw} uns noch eine ganze Weile beschäftigen wird.','Nach meiner Meinung steckt hinter {kw} mehr, als die Schlagzeile verrät.'],debate:['Ich sehe das kritischer: Bei {kw} sollten wir die schönen Versprechen hinterfragen.','Nach meiner Meinung wird {kw} gerade zu positiv dargestellt, und da bin ich skeptisch.']},
+ thisTopic:'dieses Thema',
+ co:{comment:['Da werde ich sofort hellhörig – darüber ließe sich lange reden.','Interessant. Bei {kw} frage ich mich, wer davon eigentlich am meisten profitiert.','Das klingt erst mal harmlos, aber bei {kw} lohnt sich ein zweiter Blick.'],op:['Ich sehe das etwas anders als Aria: Bei {kw} wäre ich vorsichtiger.','Aus meiner Sicht ist {kw} wichtiger, als es gerade wirkt.','Mein Eindruck: Bei {kw} wird vieles noch zu optimistisch dargestellt.']},
+ brkIntro:['Eilmeldung!','Wir unterbrechen kurz für eine Eilmeldung.'],
+ hum:{tg:{morning:'Guten Morgen',day:'Guten Tag',evening:'Guten Abend',night:'Guten Abend'},tgRe:/^Guten Tag/,
+  byeT:{morning:'Einen guten Start in den Tag!',day:'Noch einen schönen Tag!',evening:'Einen schönen Abend noch!',night:'Eine gute Nacht!'},
+  nameHi:['Schön, dass du dabei bist, {name}!'],empPos:['Das freut mich zu hören.','Schön, dass du das so positiv siehst.'],empNeg:['Das kann ich gut nachvollziehen.','Ja, das ist wirklich ein ernstes Thema.'],
+  nameAck:['Danke dir, {name}.','Gut gesagt, {name}.'],callback:['Übrigens, das passt zu dem, was du vorhin über „{kw}“ gesagt hast.','Das erinnert mich an deinen Gedanken von vorhin zu „{kw}“.'],laugh:['Haha,','Ha, ha,'],hes:['also,','na ja,','sagen wir so:']},
+ podIntro:['Heute aus dem Podcast {src}: die Folge „{title}“.','Wir haben eine neue Podcast-Folge im Programm: „{title}“ von {src}.'],
+ pod:{intro:['Willkommen bei {show}, Folge {n}: {title}. Ich bin Aria.'],intro2:['Willkommen bei {show}, Folge {n}. Ich bin Aria.'],outro:['Das war {show}, Folge {n}. Danke fürs Zuhören und bis zur nächsten Folge!'],introCh:'Intro',outroCh:'Outro',
+  listen:['Hören wir kurz in die Folge hinein.','Ich spiele euch einen kurzen Ausschnitt vor.'],after:['Das war ein kurzer Ausschnitt.','So weit die Hörprobe.'],fail:['Die Audiodatei lässt sich leider nicht abspielen, wir machen ohne sie weiter.']},
+ poll:{sets:[{q:'Wie siehst du dieses Thema?',o:['Positiv','Neutral','Skeptisch']},{q:'Wie wichtig ist dir das Thema?',o:['Sehr wichtig','Ein bisschen','Eher egal']},{q:'Ist das eine gute Entwicklung?',o:['Ja','Nein','Weiß nicht']}],
+  intro:['Dazu machen wir eine kurze Umfrage. Stimmt jetzt ab!','Zeit für eine Blitzumfrage – eure Stimme zählt!'],none:['Niemand hat abgestimmt – schade, dann geht es einfach weiter.'],
+  win:['Die meisten, nämlich {p} Prozent, haben „{o}“ gewählt.','Mit {p} Prozent liegt „{o}“ vorn.'],tie:['Das ist ein Kopf-an-Kopf-Rennen zwischen {o}.'],thanks:'Danke fürs Mitmachen!'},
+ thanks:['Vielen Dank fürs Zuschauen und Zuhören, schauen wir direkt aufs nächste Thema!','Danke euch da draußen fürs Dabeisein – weiter geht’s mit dem nächsten Thema!','Das war es dazu. Herzlichen Dank an alle Zuschauer, auf zum nächsten Thema!','Danke fürs Mitdenken! Ich blende hinüber zum nächsten Thema.'],
+ trans:['Gut, dann schauen wir mal, was als Nächstes kommt.','Weiter geht’s mit dem nächsten Thema.'],
+ quiz:{q:'Quizfrage! Ergänze das fehlende Wort: {s}',blank:'Lücke',ok:'Richtig! Die Lösung ist {a}.',no:'Knapp daneben – die Lösung lautet {a}.',none:'Die Lösung wäre {a} gewesen.',score:'Damit stehst du bei {p} Punkten.'},
+ sample:'Hallo, ich bin Aria. So klingt meine Stimme – gefällt sie dir?',
+ opStarts:'"Nach meiner Meinung …", "Ich sehe das so, dass …"'},
+tr:{langName:'Turkish',
+ greet:{professional:['İyi günler ve stüdyoya hoş geldiniz. Ben Aria; bugün sizi en önemli konularda yönlendireceğim.'],casual:['Selam, burada olmanız çok güzel! Ben Aria – rahatınıza bakın, hemen başlıyoruz.'],energetic:['Merhaba ve hoş geldiniz sevgili izleyiciler! Ben Aria, bugün gerçekten heyecanlı olacak – başlıyoruz!']},
+ bye:{professional:['Bugünlük bu kadar. İlginiz için teşekkür ederim, hoşça kalın.'],casual:['Benden bu kadar – kendinize iyi bakın, bir sonraki yayında görüşürüz!'],energetic:['Ve bugünlük bu kadar! Teşekkürler, merakınızı kaybetmeyin, görüşmek üzere!']},
+ filler:['Şöyle ki…','Aslında bakarsan…','Hmm…'],
+ intro:{podcast:['Bugünün ilginç konusu şu: {title}.','Yeni bir konuya bakalım: {title}.'],debate:['İşte fikirleri bölen bir konu: {title}.'],quiz:['Quiz konusu zamanı: {title}.']},
+ audioIntro:['Programda bir ses dosyamız var: {title}.'],
+ conn:['Kısacası:','Özünde şu:','Ayrıca:','Bir noktayı daha ekleyeyim:'],src:'Haberi veren: {src}.',
+ q:{podcast:['Sen bu konuda ne düşünüyorsun?','Sizin görüşünüz ne olurdu, merak ediyorum.'],debate:['Açıkça soruyorum: Bu gerçekten iyi bir gelişme mi, yoksa şüpheli mi olmalıyız?']},
+ ack:['Yanıtın için teşekkürler, güzel bir düşünce.','İlginç, ben bunu bu açıdan hiç düşünmemiştim.'],
+ ackKw:['Yanıtın için teşekkürler! {kw} dediğin nokta bana çok ilginç geldi.','İlginç – {kw} gerçekten önemli bir nokta.'],
+ follow:['Peki sence bunun günlük hayata etkisi ne olur?','Sen sınırı nereye çekerdin?','Seni bu konuda en çok ne şaşırttı?'],
+ brief:['Teşekkürler, konuyu güzel tamamladın.','Çok güzel özetledin, sağ ol.'],
+ op:{podcast:['Benim fikrime göre {kw} üzerine ilk bakışta göründüğünden daha fazla düşünmemiz gerekiyor.','Bence {kw} konusu önümüzdeki dönemde de gündemde kalacak.','Benim fikrime göre haber başlığının ardında söylenenden daha fazlası var.'],debate:['Bence bu konuda biraz daha eleştirel olmalıyız; {kw} için verilen sözlere temkinli yaklaşıyorum.','Benim fikrime göre {kw} şu an fazla olumlu anlatılıyor ve ben buna şüpheyle bakıyorum.']},
+ thisTopic:'bu konu',
+ co:{comment:['Bu konu beni hemen düşündürdü, uzun uzun konuşulur.','İlginç. {kw} konusunda en çok kimin kazançlı çıkacağını merak ediyorum.','İlk bakışta zararsız görünüyor ama {kw} için ikinci kez bakmak lazım.'],op:['Ben Aria’dan biraz farklı düşünüyorum: {kw} konusunda daha temkinli olurdum.','Bana göre {kw} göründüğünden daha önemli.','İzlenimim şu: {kw} hâlâ fazla iyimser anlatılıyor.']},
+ brkIntro:['Son dakika!','Kısa bir ara veriyoruz, son dakika haberi.'],
+ hum:{tg:{morning:'Günaydın',day:'İyi günler',evening:'İyi akşamlar',night:'İyi akşamlar'},tgRe:/^İyi günler/,
+  byeT:{morning:'Güne güzel başlayın!',day:'Günün geri kalanı güzel geçsin!',evening:'İyi akşamlar dilerim!',night:'İyi geceler, tatlı rüyalar!'},
+  nameHi:['Aramızda olman çok güzel, {name}!'],empPos:['Bunu duymak beni sevindirdi.','Konuya bu kadar olumlu bakman güzel.'],empNeg:['Bunu çok iyi anlıyorum.','Evet, gerçekten ciddi bir konu.'],
+  nameAck:['Sağ ol {name}.','Güzel söyledin {name}.'],callback:['Bu arada, bu az önce “{kw}” hakkında söylediklerinle de örtüşüyor.','Bu bana “{kw}” konusundaki düşüncelerini hatırlattı.'],laugh:['Haha,','Ha ha,'],hes:['yani,','şöyle diyelim:']},
+ podIntro:['Bugün {src} podcastinden: “{title}” bölümü.','Programda yeni bir podcast bölümü var: {src} yayınından “{title}”.'],
+ pod:{intro:['{show} programına hoş geldiniz, {n}. bölüm: {title}. Ben Aria.'],intro2:['{show} programına hoş geldiniz, {n}. bölüm. Ben Aria.'],outro:['Bu, {show} programının {n}. bölümüydü. Dinlediğiniz için teşekkürler, bir sonraki bölümde görüşmek üzere!'],introCh:'Giriş',outroCh:'Kapanış',
+  listen:['Bölüme kısaca kulak verelim.','Size kısa bir bölüm dinleteyim.'],after:['Kısa bir bölümdü bu.','Dinleme örneği bu kadar.'],fail:['Ses dosyası maalesef çalınamıyor, onsuz devam ediyoruz.']},
+ poll:{sets:[{q:'Bu konuya nasıl bakıyorsun?',o:['Olumlu','Kararsız','Şüpheci']},{q:'Bu konu senin için ne kadar önemli?',o:['Çok önemli','Biraz','Pek değil']},{q:'Bu iyi bir gelişme mi?',o:['Evet','Hayır','Bilmiyorum']}],
+  intro:['Şimdi kısa bir anket yapalım. Hemen oy verin!','Hızlı anket zamanı – oyunuz önemli!'],none:['Kimse oy vermedi – yazık, o zaman devam ediyoruz.'],
+  win:['Çoğunluk, yani yüzde {p}, “{o}” seçeneğini seçti.','Yüzde {p} ile “{o}” önde.'],tie:['{o} arasında baş başa bir yarış var.'],thanks:'Katıldığınız için teşekkürler!'},
+ thanks:['İzlediğiniz ve dinlediğiniz için çok teşekkürler, hemen bir sonraki konuya geçelim!','Bizimle olduğunuz için teşekkürler, sıradaki konuyla devam ediyoruz!','Bu konuda bu kadar. Tüm izleyicilere çok teşekkürler, şimdi bir sonraki konuya!','Birlikte düşündüğünüz için sağ olun! Sıradaki konuya geçiyorum.'],
+ trans:['Güzel, şimdi sırada ne var bakalım.','Bir sonraki konuyla devam ediyoruz.'],
+ quiz:{q:'Quiz sorusu! Eksik kelimeyi tamamla: {s}',blank:'boşluk',ok:'Doğru! Cevap {a}.',no:'Neredeyse – doğru cevap {a} idi.',none:'Doğru cevap {a} idi.',score:'Böylece {p} puandasın.'},
+ sample:'Merhaba, ben Aria. Sesim böyle çıkıyor – beğendin mi?',
+ opStarts:'"Benim fikrime göre …", "Bence …"'},
+en:{langName:'English',
+ greet:{professional:['Good day and welcome to the studio. I’m Aria, and I’ll guide you through today’s most important topics.'],casual:['Hey, great to have you here! I’m Aria – sit back, we’re about to get started.'],energetic:['Hello and welcome, everyone! I’m Aria, and today is going to be exciting – let’s go!']},
+ bye:{professional:['That is all for today. Thank you for your attention, and goodbye.'],casual:['That’s it from me – take care and see you next time!'],energetic:['And that’s a wrap! Thanks, stay curious, see you soon!']},
+ filler:['Well, you know…','So…','Hmm…'],
+ intro:{podcast:['Here’s something interesting: {title}.','Let’s look at a new topic: {title}.'],debate:['Here’s a topic that divides opinion: {title}.'],quiz:['Time for a quiz topic: {title}.']},
+ audioIntro:['We have an audio file on the program: {title}.'],
+ conn:['In short:','At its core:','Also:','And one more point:'],src:'That’s reported by {src}.',
+ q:{podcast:['What do you make of this? How do you see it?','I’m curious how you see this – what’s your take?'],debate:['Let me ask bluntly: is this really a good development, or should we be skeptical?']},
+ ack:['Thanks for your answer, that’s a good thought.','Interesting, I hadn’t looked at it that way.'],
+ ackKw:['Thanks for your answer! I find it exciting that you mention {kw}.','Interesting – {kw} really is an important point.'],
+ follow:['And what do you think that means for everyday life?','Where would you draw the line?','What surprised you most about this topic?'],
+ brief:['Thanks, that rounds off the topic nicely.','Well put, thank you.'],
+ op:{podcast:['In my opinion, {kw} deserves more attention than the headline suggests.','The way I see it, {kw} will keep us busy for quite a while.','In my opinion there’s more behind {kw} than the headline says.'],debate:['I’m a bit more critical here: I’d question the big promises around {kw}.','In my opinion {kw} is being painted too positively right now, and I’m skeptical.']},
+ thisTopic:'this topic',
+ co:{comment:['That caught my attention right away – we could talk about this for a while.','Interesting. With {kw}, I wonder who actually benefits the most.','It sounds harmless at first, but {kw} deserves a second look.'],op:['I see it a bit differently from Aria: I would be more careful with {kw}.','To me {kw} matters more than it seems right now.','My impression: {kw} is still being painted too optimistically.']},
+ brkIntro:['Breaking news!','We interrupt briefly for breaking news.'],
+ hum:{tg:{morning:'Good morning',day:'Good afternoon',evening:'Good evening',night:'Good evening'},tgRe:/^Good day/,
+  byeT:{morning:'Have a great start to your day!',day:'Enjoy the rest of your day!',evening:'Have a lovely evening!',night:'Good night and sleep well!'},
+  nameHi:['Great to have you here, {name}!'],empPos:['I am glad to hear that.','Nice that you see it so positively.'],empNeg:['I can well understand that.','Yes, this really is a serious topic.'],
+  nameAck:['Thanks, {name}.','Well said, {name}.'],callback:['By the way, that fits what you said earlier about “{kw}”.','That reminds me of your earlier thought on “{kw}”.'],laugh:['Haha,','Ha ha,'],hes:['well,','let us say,']},
+ podIntro:['Today from the podcast {src}: the episode “{title}”.','We have a new podcast episode on the program: “{title}” from {src}.'],
+ pod:{intro:['Welcome to {show}, episode {n}: {title}. I am Aria.'],intro2:['Welcome to {show}, episode {n}. I am Aria.'],outro:['That was {show}, episode {n}. Thanks for listening, and see you next episode!'],introCh:'Intro',outroCh:'Outro',
+  listen:['Let us listen in for a moment.','I will play you a short excerpt.'],after:['That was a short excerpt.','So much for the listening sample.'],fail:['The audio file cannot be played, so we will carry on without it.']},
+ poll:{sets:[{q:'How do you see this topic?',o:['Positive','Neutral','Skeptical']},{q:'How important is this topic to you?',o:['Very important','A little','Not really']},{q:'Is this a good development?',o:['Yes','No','Not sure']}],
+  intro:['Let us run a quick poll on this. Vote now!','Time for a flash poll – your vote counts!'],none:['Nobody voted – too bad, let us simply move on.'],
+  win:['Most of you, {p} percent, chose “{o}”.','With {p} percent, “{o}” is in the lead.'],tie:['It is a neck-and-neck race between {o}.'],thanks:'Thanks for taking part!'},
+ thanks:['Thank you so much for watching and listening, let’s jump straight to the next topic!','Thanks for being here, everyone – on to the next topic!','That’s it for this one. Heartfelt thanks to all our viewers, next topic coming up!','Thanks for thinking along! Let’s move on to the next topic.'],
+ trans:['Good, let’s see what’s next.','On to the next topic.'],
+ quiz:{q:'Quiz question! Fill in the missing word: {s}',blank:'blank',ok:'Correct! The answer is {a}.',no:'Close – the answer was {a}.',none:'The answer would have been {a}.',score:'That puts you at {p} points.'},
+ sample:'Hello, I’m Aria. This is what my voice sounds like – do you like it?',
+ opStarts:'"In my opinion …", "The way I see it …"'}
+};
+const LEX={
+de:'der die das und ist nicht ich ein eine zu mit auf für dass auch aber wie wir sie es den dem von nein ja finde meine meiner mir mich das was wenn oder noch schon sehr nur man kann wird sind war'.split(' '),
+tr:'bir bu ve ben değil için çok ama evet hayır ne daha gibi da de mi mı bence var yok olarak bunu şu sen biz onlar çünkü ile her kadar sadece belki olur'.split(' '),
+en:'the and is are not i you that this it of to in for with think but what how yes no my we they there have has was were because just maybe would could'.split(' ')};
+
+/* ============================== Daten: Feeds ============================== */
+const FEEDS=[
+{id:'trt-gundem',n:'TRT Haber – Gündem',c:'general',l:'tr',u:'https://www.trthaber.com/gundem_articles.rss'},
+{id:'trt-bilim',n:'TRT Haber – Bilim & Teknoloji',c:'science',l:'tr',u:'https://www.trthaber.com/bilim_teknoloji_articles.rss'},
+{id:'trt-eko',n:'TRT Haber – Ekonomi',c:'economy',l:'tr',u:'https://www.trthaber.com/ekonomi_articles.rss'},
+{id:'trt-spor',n:'TRT Haber – Spor',c:'sport',l:'tr',u:'https://www.trthaber.com/spor_articles.rss'},
+{id:'trt-kultur',n:'TRT Haber – Kültür Sanat',c:'culture',l:'tr',u:'https://www.trthaber.com/kultur_sanat_articles.rss'},
+{id:'trt-saglik',n:'TRT Haber – Sağlık',c:'health',l:'tr',u:'https://www.trthaber.com/saglik_articles.rss'},
+{id:'cnn-tr',n:'CNN Türk – Türkiye',c:'general',l:'tr',u:'https://www.cnnturk.com/feed/rss/turkiye/news'},
+{id:'cnn-bilim',n:'CNN Türk – Bilim/Teknoloji',c:'science',l:'tr',u:'https://www.cnnturk.com/feed/rss/bilim-teknoloji/news'},
+{id:'cnn-eko',n:'CNN Türk – Ekonomi',c:'economy',l:'tr',u:'https://www.cnnturk.com/feed/rss/ekonomi/news'},
+{id:'cnn-magazin',n:'CNN Türk – Magazin',c:'entertainment',l:'tr',u:'https://www.cnnturk.com/feed/rss/magazin/news'},
+{id:'ht-mansett',n:'Habertürk – Manşet',c:'general',l:'tr',u:'https://www.haberturk.com/rss'},
+{id:'ht-eko',n:'Habertürk – Ekonomi',c:'economy',l:'tr',u:'https://www.haberturk.com/rss/ekonomi.xml'},
+{id:'bbc-tr',n:'BBC Türkçe',c:'general',l:'tr',u:'https://feeds.bbci.co.uk/turkce/rss.xml'},
+{id:'dw-tr',n:'DW Türkçe',c:'general',l:'tr',u:'https://rss.dw.com/rdf/rss-tur-all'},
+{id:'tagesschau',n:'Tagesschau',c:'general',l:'de',u:'https://www.tagesschau.de/index~rss2.xml'},
+{id:'ts-wirtschaft',n:'Tagesschau – Wirtschaft',c:'economy',l:'de',u:'https://www.tagesschau.de/wirtschaft/index~rss2.xml'},
+{id:'heise',n:'heise online',c:'science',l:'de',u:'https://www.heise.de/rss/heise-atom.xml'},
+{id:'sp-wiss',n:'Spiegel – Wissenschaft',c:'science',l:'de',u:'https://www.spiegel.de/wissenschaft/index.rss'},
+{id:'sp-sport',n:'Spiegel – Sport',c:'sport',l:'de',u:'https://www.spiegel.de/sport/index.rss'},
+{id:'sp-kultur',n:'Spiegel – Kultur',c:'culture',l:'de',u:'https://www.spiegel.de/kultur/index.rss'},
+{id:'sp-gesund',n:'Spiegel – Gesundheit',c:'health',l:'de',u:'https://www.spiegel.de/gesundheit/index.rss'},
+{id:'sp-panorama',n:'Spiegel – Panorama',c:'entertainment',l:'de',u:'https://www.spiegel.de/panorama/index.rss'},
+{id:'bbc-world',n:'BBC News',c:'general',l:'en',u:'https://feeds.bbci.co.uk/news/rss.xml'},
+{id:'bbc-biz',n:'BBC News – Business',c:'economy',l:'en',u:'https://feeds.bbci.co.uk/news/business/rss.xml'},
+{id:'bbc-tech',n:'BBC News – Technology',c:'science',l:'en',u:'https://feeds.bbci.co.uk/news/technology/rss.xml'},
+{id:'bbc-sci',n:'BBC News – Science',c:'science',l:'en',u:'https://feeds.bbci.co.uk/news/science_and_environment/rss.xml'},
+{id:'bbc-sport',n:'BBC Sport',c:'sport',l:'en',u:'https://feeds.bbci.co.uk/sport/rss.xml'},
+{id:'gu-culture',n:'The Guardian – Culture',c:'culture',l:'en',u:'https://www.theguardian.com/culture/rss'},
+{id:'bbc-health',n:'BBC News – Health',c:'health',l:'en',u:'https://feeds.bbci.co.uk/news/health/rss.xml'},
+{id:'bbc-ent',n:'BBC News – Entertainment',c:'entertainment',l:'en',u:'https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml'},
+{id:'pod-bbc-gnp',n:'BBC Global News Podcast',c:'podcast',l:'en',u:'https://podcasts.files.bbci.co.uk/p02nq0gn.rss'},
+{id:'pod-npr-upfirst',n:'NPR – Up First',c:'podcast',l:'en',u:'https://feeds.npr.org/510318/podcast.xml'},
+{id:'demo-de',n:'Demo-Themen (offline)',c:'general',l:'de',demo:1},
+{id:'demo-tr',n:'Demo konular (çevrimdışı)',c:'general',l:'tr',demo:1},
+{id:'demo-en',n:'Demo topics (offline)',c:'general',l:'en',demo:1}];
+const CATS=['general','economy','science','sport','culture','health','entertainment','podcast'];
+const DEMO={
+de:[{title:'Neue Radwege sollen den Stadtverkehr entlasten',text:'Mehrere Städte planen zusätzliche Radwege, um den Autoverkehr in den Zentren zu verringern. Befürworter versprechen sauberere Luft und weniger Staus. Kritiker fürchten Einbußen für den Einzelhandel und verweisen auf fehlende Parkplätze.'},
+ {title:'Forschende entwickeln neuartigen Batteriespeicher',text:'Ein Forschungsteam hat einen Speicher vorgestellt, der Strom aus Sonne und Wind länger und günstiger vorhalten soll. Erste Tests laufen in 2 Pilotanlagen. Fachleute mahnen, dass der Weg zur Serienreife noch mehrere Jahre dauern kann.'},
+ {title:'Volkshochschulen melden Rekord bei Sprachkursen',text:'Immer mehr Menschen lernen eine neue Sprache. Besonders gefragt sind Türkisch, Spanisch und Englisch. Die Kurse sind vielerorts schon Wochen vor Beginn ausgebucht.'}],
+tr:[{title:'Şehirlerde yeni bisiklet yolları açılıyor',text:'Birçok şehir, merkezlerdeki trafiği azaltmak için yeni bisiklet yolları planlıyor. Destekleyenler daha temiz hava ve daha az trafik vaat ediyor. Eleştirenler ise esnafın zarar görebileceğini ve park yerlerinin azalacağını söylüyor.'},
+ {title:'Araştırmacılar yeni bir pil teknolojisi geliştirdi',text:'Bir araştırma ekibi, güneş ve rüzgârdan elde edilen enerjiyi daha uzun ve daha ucuz saklayabilen bir sistem tanıttı. İlk testler 2 pilot tesiste sürüyor. Uzmanlar seri üretime geçişin yıllar alabileceğini hatırlatıyor.'},
+ {title:'Halk eğitim merkezlerinde dil kursları rekor kırdı',text:'Yeni bir dil öğrenmek isteyenlerin sayısı artıyor. En çok Almanca, İngilizce ve İspanyolca tercih ediliyor. Birçok kurs başlamadan haftalar önce doluyor.'}],
+en:[{title:'Cities expand bike lanes to ease traffic',text:'Several cities are planning additional bike lanes to reduce car traffic downtown. Supporters promise cleaner air and fewer jams. Critics fear losses for local shops and point to a lack of parking.'},
+ {title:'Researchers develop a new kind of battery storage',text:'A research team has presented a storage system meant to keep solar and wind power for longer and at lower cost. First tests are running in 2 pilot plants. Experts warn that mass production may still be several years away.'},
+ {title:'Language classes hit record enrollment',text:'More and more people are learning a new language. Turkish, Spanish and English are especially popular. Many courses are fully booked weeks before they start.'}]};
+
+/* ============================== Zustand ============================== */
+const DEF={lang:'de',mix:false,reactMs:1500,voice:{de:'',tr:'',en:''},pitch:1.05,rate:1,natural:true,autoTrans:true,mic:true,
+ talk:'podcast',greet:'casual',len:'short',greetNew:true,stepSummary:true,stepQuestion:true,stepReact:true,stepClosing:true,auto:true,loop:true,countdown:5,closing:'C',
+ filter:'',glossary:'',apiKey:'',apiModel:'gpt-4o-mini',logoText:'ARIA TV',showLower:true,showCaps:true,cat:'all',feedId:'',theme:'neon',ambient:false,ambStyle:'pad',ambVol:.3,
+ humOn:true,humGaze:true,humBreath:true,humListen:true,humProsody:true,humTalk:true,userName:'',
+ bgOn:true,bgAutoMini:false,podOn:false,podFeedOn:true,podSnippet:45,podStart:0,podEp:true,podShow:'Aria Talk',podTitle:'',podNum:1,
+ miniOn:true,pollOn:false,pollEvery:1,pollSec:15,scoreOn:true,quizBtns:true,quizInter:false,score:{pts:0,right:0,total:0,streak:0,best:0},
+ avOn:true,avHair:'brown',avStyle:'long',avPhones:'violet',avOutfit:'dark',
+ coOn:false,coName:'Deniz',coComment:true,coOpinion:true,
+ sfxOn:false,sfxVol:.5,sfxJingle:true,sfxTopic:true,sfxApplause:true,
+ brkOn:false,brkFeedId:'',brkAnnounce:true,
+ ttsOn:false,ttsEngine:'azure',azureKey:'',azureRegion:'westeurope',
+ ttsVoice:{azure:{de:'de-DE-KatjaNeural',tr:'tr-TR-EmelNeural',en:'en-US-JennyNeural'},piper:{de:'de_DE-kerstin-low',tr:'tr_TR-fettah-medium',en:'en_US-hfc_female-medium'}}};
+const S={set:JSON.parse(JSON.stringify(DEF)),customFeeds:[],logoImg:''};
+const R={ctx:null,running:false,paused:false,topics:[],idx:-1,jump:null,pending:null,answerWait:null,loadedFeedId:'',resumeWaiters:new Set(),interrupt:null,cineFS:false,audioItem:null,brk:[],brkN:0,inter:null,polls:[],pollN:0,quizN:0,pollEnd:null,mem:[]};
+const KEY='aria.v1';
+function save(){try{localStorage.setItem(KEY,JSON.stringify({set:S.set,customFeeds:S.customFeeds,logoImg:S.logoImg}))}catch{}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)applyData(d,true)}catch{}}
+function validFeed(f){return f&&typeof f.u==='string'&&/^https?:\/\//i.test(f.u)&&typeof f.n==='string'&&CATS.includes(f.c)&&LANGS[f.l]}
+function applyData(d,keepKey){
+  const key=S.set.apiKey,akey=S.set.azureKey;
+  S.set=Object.assign(JSON.parse(JSON.stringify(DEF)),d.set||{});
+  S.set.voice=Object.assign({de:'',tr:'',en:''},(d.set&&d.set.voice)||{});
+  {const dv=JSON.parse(JSON.stringify(DEF.ttsVoice)),sv=(d.set&&d.set.ttsVoice)||{};['azure','piper'].forEach(e=>Object.assign(dv[e],sv[e]||{}));S.set.ttsVoice=dv}
+  S.set.score=Object.assign({pts:0,right:0,total:0,streak:0,best:0},S.set.score||{});
+  if(!LANGS[S.set.lang])S.set.lang='de';
+  if(!keepKey){S.set.apiKey=key;S.set.azureKey=akey}
+  S.customFeeds=Array.isArray(d.customFeeds)?d.customFeeds.filter(validFeed).map(f=>({id:f.id||('c'+Math.random().toString(36).slice(2,8)),n:String(f.n).slice(0,80),c:f.c,l:f.l,u:f.u,custom:1})):[];
+  S.logoImg=(typeof d.logoImg==='string'&&/^data:image\//.test(d.logoImg))?d.logoImg:'';
+}
+
+/* ============================== Toast ============================== */
+let toastTm;const toastKeys=new Set();
+function toast(msg,ms=3200){const e=$('#toast');e.textContent=msg;e.classList.add('show');clearTimeout(toastTm);toastTm=setTimeout(()=>e.classList.remove('show'),ms)}
+function toastOnce(k){if(toastKeys.has(k))return;toastKeys.add(k);toast(t(k))}
+
+/* ============================== Avatar (SVG) ============================== */
+const AVATAR=`
+<defs>
+ <radialGradient id="blush"><stop offset="0" stop-color="#ff6f86" stop-opacity=".55"/><stop offset="1" stop-color="#ff6f86" stop-opacity="0"/></radialGradient>
+ <linearGradient id="strip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22e5ff"/><stop offset="1" stop-color="#ff2bd6"/></linearGradient>
+ <radialGradient id="spot"><stop offset="0" stop-color="#2b2f6b" stop-opacity=".55"/><stop offset="1" stop-color="#2b2f6b" stop-opacity="0"/></radialGradient>
+ <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <clipPath id="clipL"><ellipse cx="160" cy="208" rx="19" ry="11"/></clipPath>
+ <clipPath id="clipR"><ellipse cx="240" cy="208" rx="19" ry="11"/></clipPath>
+ <clipPath id="mClip"><path id="mClipP" d=""/></clipPath>
+</defs>
+<ellipse cx="400" cy="300" rx="330" ry="260" fill="url(#spot)"/>
+<rect x="38" y="90" width="6" height="340" rx="3" fill="url(#strip)" opacity=".55"/>
+<rect x="756" y="90" width="6" height="340" rx="3" fill="url(#strip)" opacity=".55"/>
+<g id="wavesC" style="filter:drop-shadow(0 0 6px #22e5ff)"></g>
+<g id="wavesM" style="filter:drop-shadow(0 0 6px #ff2bd6)"></g>
+<g id="av" transform="translate(200 0)">
+ <g id="hairBack">
+  <path d="M108 215 C96 110 150 56 200 56 C250 56 304 110 292 215 C304 300 312 385 296 470 L104 470 C88 385 96 300 108 215Z" fill="#4e2d1b"/>
+  <path d="M130 120 C120 250 118 360 124 450 M270 120 C280 250 282 360 276 450" stroke="#6b3f26" stroke-width="3" fill="none" opacity=".5"/>
+ </g>
+ <g id="body"><path d="M60 530 C70 440 130 418 200 418 C270 418 330 440 340 530Z" fill="#1c1f38"/>
+  <path d="M120 470 Q200 440 280 470" stroke="#a855f7" stroke-width="2" fill="none" opacity=".5"/></g>
+ <path d="M172 318 L172 422 Q200 452 228 422 L228 318Z" fill="#eebb98"/>
+ <ellipse cx="200" cy="342" rx="38" ry="14" fill="#000" opacity=".1"/>
+ <g id="headG">
+  <ellipse cx="120" cy="215" rx="9" ry="17" fill="#f0bfa0"/><ellipse cx="280" cy="215" rx="9" ry="17" fill="#f0bfa0"/>
+  <path d="M120 200 C120 118 158 92 200 92 C242 92 280 118 280 200 C280 272 246 336 200 336 C154 336 120 272 120 200Z" fill="#f5cdb2"/>
+  <circle cx="150" cy="258" r="24" fill="url(#blush)" id="chL"/><circle cx="250" cy="258" r="24" fill="url(#blush)" id="chR"/>
+  <path d="M198 222 Q192 250 202 256" stroke="#d29c80" stroke-width="3" fill="none" stroke-linecap="round" opacity=".75"/>
+  <path d="M192 259 Q197 263 202 259" stroke="#d29c80" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"/>
+  <g id="eL"><ellipse cx="160" cy="208" rx="19" ry="11" fill="#fff"/>
+   <g clip-path="url(#clipL)"><g id="irL"><circle cx="160" cy="208" r="8.8" fill="#4a2e22"/><circle cx="160" cy="208" r="4" fill="#120a08"/><circle cx="163.5" cy="204.5" r="2.2" fill="#fff"/></g></g>
+   <path d="M140 207 Q160 192 180 207" stroke="#2a1710" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M141 206 L135 201" stroke="#2a1710" stroke-width="2.4" stroke-linecap="round"/>
+   <path d="M144 215 Q160 222 176 215" stroke="#d9a98c" stroke-width="1.6" fill="none" opacity=".6"/></g>
+  <g id="eR"><ellipse cx="240" cy="208" rx="19" ry="11" fill="#fff"/>
+   <g clip-path="url(#clipR)"><g id="irR"><circle cx="240" cy="208" r="8.8" fill="#4a2e22"/><circle cx="240" cy="208" r="4" fill="#120a08"/><circle cx="243.5" cy="204.5" r="2.2" fill="#fff"/></g></g>
+   <path d="M220 207 Q240 192 260 207" stroke="#2a1710" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M259 206 L265 201" stroke="#2a1710" stroke-width="2.4" stroke-linecap="round"/>
+   <path d="M224 215 Q240 222 256 215" stroke="#d9a98c" stroke-width="1.6" fill="none" opacity=".6"/></g>
+  <path id="bL" d="M140 183 Q161 172 183 181" stroke="#44261a" stroke-width="4.6" fill="none" stroke-linecap="round"/>
+  <path id="bR" d="M217 181 Q239 172 260 183" stroke="#44261a" stroke-width="4.6" fill="none" stroke-linecap="round"/>
+  <g id="mouth"><path id="mP" d="" fill="#7d2336" stroke="#d65a72" stroke-width="4" stroke-linejoin="round"/>
+   <g clip-path="url(#mClip)"><rect id="teeth" x="150" y="286" width="100" height="10" fill="#fff"/><ellipse id="tongue" cx="200" cy="306" rx="15" ry="8" fill="#d9677b"/></g></g>
+  <path d="M114 218 C102 118 148 66 205 66 C262 66 300 118 286 218 C284 178 270 146 248 126 C240 118 234 108 232 96 C205 142 158 172 114 218Z" fill="#55311e"/>
+  <path d="M232 96 C208 130 170 158 128 204 M238 104 C214 138 180 162 150 186 M262 100 C275 130 281 170 283 205" stroke="#7a4a2d" stroke-width="2.4" fill="none" opacity=".65"/>
+  <path d="M116 232 C100 300 98 380 104 455 C118 460 134 456 138 450 C132 380 134 310 134 250Z" fill="#4e2d1b"/>
+  <path d="M284 232 C300 300 302 380 296 455 C282 460 266 456 262 450 C268 380 266 310 266 250Z" fill="#4e2d1b"/>
+  <path d="M112 270 C108 330 112 400 118 440 M288 270 C292 330 288 400 282 440" stroke="#6b3f26" stroke-width="2.4" fill="none" opacity=".6"/>
+  <circle cx="116" cy="270" r="14" fill="none" stroke="#f4c542" stroke-width="3.4"/><path d="M104 264 A14 14 0 0 1 118 256" stroke="#fff3b0" stroke-width="1.6" fill="none"/>
+  <circle cx="284" cy="270" r="14" fill="none" stroke="#f4c542" stroke-width="3.4"/><path d="M272 264 A14 14 0 0 1 286 256" stroke="#fff3b0" stroke-width="1.6" fill="none"/>
+  <g><ellipse cx="112" cy="214" rx="27" ry="42" fill="#3b3e50"/><ellipse cx="108" cy="214" rx="19" ry="33" fill="#2a2c3b"/>
+   <ellipse id="ledL" cx="108" cy="214" rx="14" ry="26" fill="none" stroke="#a855f7" stroke-width="4" filter="url(#glow)"/><ellipse cx="112" cy="214" rx="27" ry="42" fill="none" stroke="#575c78" stroke-width="2"/>
+   <circle cx="94" cy="192" r="3" fill="#c084fc" filter="url(#glow)"/></g>
+  <g><ellipse cx="288" cy="214" rx="27" ry="42" fill="#3b3e50"/><ellipse cx="292" cy="214" rx="19" ry="33" fill="#2a2c3b"/>
+   <ellipse id="ledR" cx="292" cy="214" rx="14" ry="26" fill="none" stroke="#a855f7" stroke-width="4" filter="url(#glow)"/><ellipse cx="288" cy="214" rx="27" ry="42" fill="none" stroke="#575c78" stroke-width="2"/>
+   <circle cx="306" cy="192" r="3" fill="#c084fc" filter="url(#glow)"/></g>
+  <path d="M112 176 C96 25 304 25 288 176" stroke="#363a4f" stroke-width="12" fill="none" stroke-linecap="round"/>
+  <path d="M112 174 C97 31 303 31 288 174" stroke="#4d5273" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".8"/>
+ </g>
+</g>`;
+$('#svg').innerHTML=AVATAR;
+const W={c:[],m:[]};
+for(let i=0;i<5;i++){['c','m'].forEach(k=>{const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',400);c.setAttribute('cy',215);c.setAttribute('fill','none');c.setAttribute('stroke',k==='c'?'#22e5ff':'#ff2bd6');$('#waves'+k.toUpperCase()).appendChild(c);W[k].push(c)})}
+
+/* ============================== Animation ============================== */
+const EX={friendly:{bLy:0,bLr:0,bRy:0,bRr:0,eL:.92,eR:.92,ix:0,iy:0,sm:.55,ch:.42,bo:0},
+ thinking:{bLy:-2,bLr:3,bRy:-10,bRr:-7,eL:.95,eR:.95,ix:6,iy:-5,sm:.05,ch:.3,bo:0},
+ wink:{bLy:0,bLr:0,bRy:3,bRr:4,eL:1,eR:.06,ix:0,iy:0,sm:.9,ch:.6,bo:0},
+ surprised:{bLy:-11,bLr:0,bRy:-11,bRr:0,eL:1.25,eR:1.25,ix:0,iy:0,sm:-.15,ch:.35,bo:.5},
+ joy:{bLy:-3,bLr:0,bRy:-3,bRr:0,eL:.78,eR:.78,ix:0,iy:0,sm:1,ch:.7,bo:.15},
+ concerned:{bLy:-3,bLr:-8,bRy:-3,bRr:8,eL:.9,eR:.9,ix:0,iy:1,sm:-.25,ch:.2,bo:0}};
+const A={expr:'friendly',exprUntil:0,lockUntil:0,cur:Object.assign({},EX.friendly),mo:0,mw:22,mo2:0,mw2:22,who:'aria',media:false,speaking:false,seq:null,level:0,phase:0,blinkAt:performance.now()+3000,blinkStart:-1e9,last:performance.now()};
+function setExpr(n,hold=2600,lock=false){A.expr=n;A.exprUntil=performance.now()+hold;if(lock)A.lockUntil=performance.now()+hold}
+function autoExpr(txt){if(performance.now()<A.lockUntil)return;
+  if(S.set.humOn&&S.set.humProsody){const sn=sentiment(txt,S.set.lang);if(sn<0){setExpr('concerned',2600);return}if(sn>0&&!/\?\s*$/.test(txt)){setExpr('joy',2200);return}}
+  const thanks=/danke|vielen dank|thank|teşekkür|sağ ol/i.test(txt);
+  if(thanks)setExpr('wink',2400);else if(/\?\s*$/.test(txt))setExpr('thinking',2800);else if(/!\s*$/.test(txt)&&Math.random()<.5)setExpr('surprised',1800);else setExpr('friendly',2000)}
+function vis(ch){ch=(ch||' ').toLowerCase()[0];
+  if('aáàâäã'.includes(ch))return{o:.95,w:26};if('eéèêë'.includes(ch))return{o:.55,w:30};if('iíîı'.includes(ch))return{o:.3,w:32};
+  if('oóôöò'.includes(ch))return{o:.7,w:15};if('uúûü'.includes(ch))return{o:.4,w:12};if('mbp'.includes(ch))return{o:0,w:21};
+  if('fv'.includes(ch))return{o:.12,w:24};if(/[a-zçğşß]/.test(ch))return{o:.22,w:24};return{o:0,w:22}}
+const $el={bL:$('#bL'),bR:$('#bR'),eL:$('#eL'),eR:$('#eR'),irL:$('#irL'),irR:$('#irR'),mP:$('#mP'),mC:$('#mClipP'),teeth:$('#teeth'),tongue:$('#tongue'),headG:$('#headG'),body:$('#body'),chL:$('#chL'),chR:$('#chR'),ledL:$('#ledL'),ledR:$('#ledR')};
+function tick(now){
+  const dt=Math.min(.05,(now-A.last)/1000);A.last=now;humStep(now,dt);
+  if(A.expr!=='friendly'&&now>A.exprUntil)A.expr='friendly';
+  const tg=EX[A.expr];for(const k in tg)A.cur[k]+=(tg[k]-A.cur[k])*.12;
+  let tgt;
+  if(A.speaking&&A.seq){const pos=(now-A.seq.start)/1000*A.seq.cps;tgt=vis(A.seq.text[Math.floor(clamp(pos,0,A.seq.text.length-1))]);tgt={o:clamp(tgt.o*(.85+Math.random()*.3),0,1),w:tgt.w}}
+  else tgt={o:A.cur.bo,w:22};
+  const coS=A.speaking&&A.who==='co';let coT={o:0,w:22};if(coS){coT=tgt;tgt={o:A.cur.bo,w:22}}
+  A.mo+=(tgt.o-A.mo)*.38;A.mw+=(tgt.w-A.mw)*.3;A.mo2+=(coT.o-A.mo2)*.38;A.mw2+=(coT.w-A.mw2)*.3;
+  if(now>A.blinkAt){A.blinkStart=now;A.blinkAt=now+(S.set.humOn&&S.set.humGaze&&Math.random()<.18?rnd(260,380):rnd(2400,6000))}
+  const bp=clamp((now-A.blinkStart)/170,0,1),bf=1-.93*Math.sin(Math.PI*bp);
+  const c=A.cur,cx=(x,y)=>`translate(${x} ${y})`;
+  $el.eL.setAttribute('transform',`${cx(160,208)} scale(1 ${Math.max(.05,c.eL*bf)}) ${cx(-160,-208)}`);
+  $el.eR.setAttribute('transform',`${cx(240,208)} scale(1 ${Math.max(.05,c.eR*bf)}) ${cx(-240,-208)}`);
+  {const ox=(c.ix+HU.gx).toFixed(2),oy=(c.iy+HU.gy).toFixed(2);$el.irL.setAttribute('transform',`translate(${ox} ${oy})`);$el.irR.setAttribute('transform',`translate(${ox} ${oy})`)}
+  $el.bL.setAttribute('transform',`translate(0 ${(c.bLy+HU.brow).toFixed(2)}) rotate(${c.bLr} 161 178)`);$el.bR.setAttribute('transform',`translate(0 ${(c.bRy+HU.brow).toFixed(2)}) rotate(${c.bRr} 239 178)`);
+  $el.chL.style.opacity=$el.chR.style.opacity=clamp(c.ch*1.6,0,1);
+  const o=A.mo,w=A.mw+c.sm*5,cy=292,cornerY=cy-c.sm*7,Lx=200-w,Rx=200+w;
+  const d=`M${Lx} ${cornerY} Q200 ${cy-5-o*3} ${Rx} ${cornerY} Q200 ${cy+5+o*44+c.sm*6} ${Lx} ${cornerY}Z`;
+  $el.mP.setAttribute('d',d);$el.mC.setAttribute('d',d);
+  $el.teeth.setAttribute('y',cy-7);$el.teeth.style.opacity=o>.22?1:0;$el.tongue.setAttribute('cy',cy+8+o*16);$el.tongue.style.opacity=o>.35?1:0;
+  const bob=A.speaking?Math.sin(now/260)*.6:0;
+  const hb=S.set.humOn&&S.set.humBreath,brth=hb?Math.sin(now/1900):Math.sin(now/1400);
+  $el.headG.setAttribute('transform',`translate(0 ${(-o*2.4+brth*(hb?1.6:1.2)+HU.nodY*4.5).toFixed(2)}) rotate(${(Math.sin(now/900)*1.1+bob+HU.tilt+HU.turn+HU.nodY*1.4).toFixed(2)} 200 340)`);
+  $el.body.setAttribute('transform',`translate(0 ${(brth*(hb?2.2:1.2)).toFixed(2)})`);
+  // Schallwellen
+  const target=A.speaking?.35+.65*clamp(A.mo*1.2+Math.random()*.15,0,1):(A.media?.3+Math.random()*.25:.1);A.level+=(target-A.level)*.15;
+  A.phase+=dt*(.12+.7*A.level);
+  ['c','m'].forEach((k,ki)=>W[k].forEach((el,i)=>{const p=((A.phase+i/5+(ki?.1:0))%1);
+    el.setAttribute('r',(130+p*300*(.7+A.level*.6)).toFixed(1));el.setAttribute('opacity',((1-p)*(.12+.6*A.level)).toFixed(3));el.setAttribute('stroke-width',(1.5+5*A.level*(1-p)).toFixed(2))}));
+  const led=.55+.45*A.level;$el.ledL.style.opacity=led;$el.ledR.style.opacity=led;
+  if(CO.el&&CO.el.style.display!=='none'){const o2=A.mo2,w2=14+A.mw2*.35,cy2=252;
+    CO.mouth.setAttribute('d','M'+(200-w2)+' '+cy2+' Q200 '+(cy2-3-o2*2)+' '+(200+w2)+' '+cy2+' Q200 '+(cy2+4+o2*26)+' '+(200-w2)+' '+cy2+'Z');
+    CO.eyes.setAttribute('transform','translate(0 190) scale(1 '+Math.max(.08,bf)+') translate(0 -190)');
+    CO.head.setAttribute('transform','translate(0 '+(-o2*1.6+Math.sin(now/1300+1)).toFixed(2)+') rotate('+(Math.sin(now/1000+2)*1+(coS?Math.sin(now/240)*.6:0)).toFixed(2)+' 200 300)')}
+  if(AMB.duck&&AMB.ld!==A.speaking){AMB.ld=A.speaking;AMB.duck.gain.setTargetAtTime(A.speaking?.3:1,AMB.ctx.currentTime,.25)}
+  }
+const AMB={ctx:null,master:null,duck:null,nodes:[],style:null,ld:null};
+const LOOP={id:0};
+function startLoop(){const id=++LOOP.id,f=()=>{if(id!==LOOP.id)return;tick(performance.now());(PIP.win||window).requestAnimationFrame(f)};(PIP.win||window).requestAnimationFrame(f)}
+startLoop();
+
+/* ============================== Overlays ============================== */
+function updateBadge(){const b=$('#badge');b.classList.toggle('live',R.running);b.classList.toggle('sp',A.speaking||A.media);
+  $('#badgeTx').textContent=A.speaking?t('live_speaking'):A.media?t('live_audio'):R.running?(R.paused?t('paused'):t('live_idle')):t('live_standby')}
+function updateLogo(){const l=$('#logo');l.textContent='';
+  if(S.logoImg){const i=document.createElement('img');i.src=S.logoImg;i.alt='';l.style.background='rgba(8,10,24,.75)';l.appendChild(i)}
+  else{l.style.background='';l.textContent=S.set.logoText||''}
+  l.style.display=(S.logoImg||S.set.logoText)?'flex':'none'}
+function showTicker(tp){bgMeta(tp.title);
+  $('#tTag').textContent=tp.src==='audio'?t('tagAudio'):tp.src==='text'?t('tagText'):tp.src==='podcast'?t('tagPodcast'):(tp.feedName||t('tagTopic'));
+  const tx=$('#tText'),tk=$('#tick');tx.textContent=tp.title;tk.classList.remove('scroll');
+  requestAnimationFrame(()=>{if(tx.scrollWidth>tk.clientWidth){tk.style.setProperty('--d',Math.max(8,tx.scrollWidth/80)+'s');tk.classList.add('scroll')}});
+  $('#lower').classList.toggle('nobar',!S.set.showLower)}
+function hideTicker(){$('#lower').classList.add('nobar')}
+let capTm;
+function setCaption(txt){const c=$('#caps');clearTimeout(capTm);if(txt&&S.set.showCaps){c.textContent=txt;c.classList.add('show')}else capTm=setTimeout(()=>c.classList.remove('show'),1200)}
+function cdUpdate(rem,total,label){const cd=$('#cd');cd.classList.add('show');
+  $('#cdNum').textContent=isFinite(total)?Math.max(0,Math.ceil(rem)):'🎙';$('#cdLbl').textContent=label||'';
+  $('#cdFg').style.strokeDashoffset=isFinite(total)?119.4*(1-clamp(rem/total,0,1)):0}
+function hideCD(){$('#cd').classList.remove('show')}
+function updateTransport(){
+  $('#startBtn').hidden=R.running;$('#pauseBtn').disabled=!R.running;$('#nextBtn').disabled=!R.running;$('#stopBtn').disabled=!R.running;
+  const pl=R.paused?t('resume'):t('pause');$('#pauseBtn').textContent=pl;$('#cPause').textContent=pl;{const pp=$('#pipPause');if(pp)pp.textContent=pl}updateBadge();bgSync()}
+function renderTopics(){const ul=$('#topicList');ul.textContent='';
+  if(!R.topics.length){const li=document.createElement('li');li.textContent=t('topics_empty');li.style.color='var(--mu)';li.style.cursor='default';ul.appendChild(li);return}
+  R.topics.forEach((tp,i)=>{const li=document.createElement('li');if(i===R.idx&&R.running)li.className='cur';
+    const s=document.createElement('span');s.textContent=(tp.src==='audio'?'🎧 ':tp.src==='text'?'✏️ ':topicSrc(tp)==='podcast'?'🎙 ':'')+tp.title;li.appendChild(s);li.onclick=()=>jumpTo(i);ul.appendChild(li)})}
+
+/* ============================== Sprache erkennen ============================== */
+function detectLang(text,fallback){
+  const sc={de:0,tr:0,en:0};const words=text.toLowerCase().match(/[a-zäöüßçğışİ]+/g)||[];
+  words.forEach(w=>{LANG_ORDER.forEach(l=>{if(LEX[l].includes(w))sc[l]+=1})});
+  (text.match(/[ğışİ]/g)||[]).forEach(()=>sc.tr+=2);(text.match(/[ßä]/g)||[]).forEach(()=>sc.de+=2);(text.match(/[öü]/g)||[]).forEach(()=>{sc.de+=.5;sc.tr+=.5});(text.match(/ç/g)||[]).forEach(()=>sc.tr+=1);
+  let best=fallback,bs=sc[fallback]+.01;LANG_ORDER.forEach(l=>{if(sc[l]>bs){best=l;bs=sc[l]}});return best}
+async function adoptLang(ctx,text){
+  if(!S.set.mix)return;const l=detectLang(text,S.set.lang);if(l!==S.set.lang){setLang(l);toast(t('m_langSwitch')+' '+l.toUpperCase())}}
+
+/* ============================== Text-zu-Sprache ============================== */
+let VOICES=[];
+const FEM={de:/katja|amala|vicki|anna|petra|hedda|marlene|louisa|seraphina|ingrid/i,tr:/emel|filiz|yelda|seda|female|kad[ıi]n/i,en:/jenny|aria|samantha|zira|libby|sonia|emma|michelle|ava|serena|karen|moira|susan|hazel|natasha|clara/i};
+const MALE=/conrad|killian|stefan|hans|jonas|florian|christoph|ahmet|tolga|guy|ryan|david|mark|daniel|george|james|\bmale\b|fred|thomas|oliver|rishi/i;
+function scoreVoice(v,lang){let s=0;const n=v.name+' '+(v.voiceURI||'');
+  if(/natural/i.test(n))s+=6;if(/neural/i.test(n))s+=5;if(/online/i.test(n))s+=3;if(/google/i.test(n))s+=3;if(/premium|enhanced/i.test(n))s+=2;if(!v.localService)s+=1;
+  if(FEM[lang].test(n))s+=4;if(MALE.test(n))s-=4;if(/espeak/i.test(n))s-=6;if(v.lang.replace('_','-').toLowerCase()===LANGS[lang].bcp.toLowerCase())s+=2;return s}
+function voicesFor(lang){const p=LANGS[lang].bcp.slice(0,2);return VOICES.filter(v=>v.lang.toLowerCase().startsWith(p)).sort((a,b)=>scoreVoice(b,lang)-scoreVoice(a,lang))}
+function chooseVoice(lang,who){const l=voicesFor(lang);
+  if(who==='co'){const m=l.filter(v=>MALE.test(v.name+' '+(v.voiceURI||'')));return m[0]||l.find(v=>v!==chooseVoice(lang))||l[0]||null}
+  const pref=S.set.voice[lang];return l.find(v=>v.voiceURI===pref)||l[0]||null}
+function loadVoices(){try{VOICES=speechSynthesis.getVoices()}catch{VOICES=[]}fillVoiceSelect()}
+function fillVoiceSelect(){const s=$('#voiceSel');s.textContent='';s.appendChild(new Option(t('voiceAuto'),''));
+  voicesFor(S.set.lang).forEach(v=>s.appendChild(new Option(v.name+' ('+v.lang+')',v.voiceURI)));s.value=S.set.voice[S.set.lang]||''}
+if('speechSynthesis' in window){loadVoices();speechSynthesis.addEventListener('voiceschanged',loadVoices)}
+
+function abortAll(ctx){const e=ctx.abort,fs=[...ctx.aborts];ctx.aborts.clear();fs.forEach(f=>f(e))}
+function newCtx(){if(R.ctx){R.ctx.abort=CANCEL;abortAll(R.ctx)}stopRec();try{speechSynthesis.cancel()}catch{}hideCD();setSpeakingState(false);
+  const c={abort:null,aborts:new Set()};R.ctx=c;R.paused=false;return c}
+function sleep(ctx,ms){return new Promise((res,rej)=>{if(ctx.abort)return rej(ctx.abort);const tm=WT.t(()=>{ctx.aborts.delete(ab);res()},ms);const ab=e=>{WT.c(tm);rej(e)};ctx.aborts.add(ab)})}
+function guard(ctx,p){return new Promise((res,rej)=>{if(ctx&&ctx.abort)return rej(ctx.abort);const ab=e=>rej(e);ctx&&ctx.aborts.add(ab);p.then(v=>{ctx&&ctx.aborts.delete(ab);res(v)},e=>{ctx&&ctx.aborts.delete(ab);rej(e)})})}
+function idle(ctx){return new Promise((_,rej)=>{if(ctx.abort)return rej(ctx.abort);ctx.aborts.add(rej)})}
+function setSpeakingState(on,text,cps){A.speaking=on;if(on){A.seq={text,start:performance.now(),cps};setCaption(text)}else{A.seq=null;setCaption('')}updateBadge()}
+function waitResume(ctx){return new Promise((res,rej)=>{const ab=e=>{R.resumeWaiters.delete(go);rej(e)};const go=()=>{ctx.aborts.delete(ab);res()};R.resumeWaiters.add(go);ctx.aborts.add(ab)})}
+function doResume(){R.paused=false;[...R.resumeWaiters].forEach(f=>{R.resumeWaiters.delete(f);f()});updateTransport()}
+function doPause(){R.paused=true;if(R.interrupt)R.interrupt();try{speechSynthesis.cancel()}catch{}updateTransport()}
+function utterBrowser(ctx,seg){return new Promise((resolve,reject)=>{
+  if(ctx.abort)return reject(ctx.abort);
+  let fin=false,wd=null;
+  const done=v=>{if(fin)return;fin=true;clearTimeout(wd);ctx.aborts.delete(ab);R.interrupt=null;setSpeakingState(false);resolve(v)};
+  const ab=e=>{if(fin)return;fin=true;clearTimeout(wd);R.interrupt=null;try{speechSynthesis.cancel()}catch{}setSpeakingState(false);reject(e)};
+  ctx.aborts.add(ab);R.interrupt=()=>done('interrupted');
+  const cps=({de:13.5,tr:14.5,en:14}[seg.lang])*seg.rate;
+  setSpeakingState(true,seg.text,cps);
+  const est=seg.text.length/cps*1000;
+  if(!('speechSynthesis' in window)){wd=setTimeout(()=>done('done'),est);return}
+  const u=new SpeechSynthesisUtterance(seg.text);u.lang=LANGS[seg.lang].bcp;const v=chooseVoice(seg.lang,seg.who);if(v){u.voice=v;u.lang=v.lang}
+  u.pitch=seg.pitch*(seg.who==='co'?.8:1);u.rate=seg.rate;u.volume=1;
+  u.onstart=()=>{if(A.seq)A.seq.start=performance.now()};
+  u.onboundary=e=>{if(A.seq&&(e.name==='word'||e.name===undefined))A.seq.start=performance.now()-e.charIndex/A.seq.cps*1000};
+  u.onend=()=>done('done');u.onerror=e=>done(e.error==='canceled'||e.error==='interrupted'?'interrupted':'done');
+  wd=setTimeout(()=>done('done'),est*2.5+6000);
+  speechSynthesis.speak(u)})}
+async function speakSeg(ctx,seg){let tries=0;const s0=epNow();A.who=seg.who||'aria';
+  for(;;){if(ctx.abort)throw ctx.abort;if(R.paused){await waitResume(ctx);continue}
+    const r=await utter(ctx,seg);if(r==='done'){epLog(seg.who||'aria',seg.text,s0,epNow());return}if(!R.paused&&++tries>2)return}}
+function cleanSpeech(s){return s.replace(/https?:\/\/\S+/g,'').replace(/\s+/g,' ').trim()}
+function splitSegs(text){
+  let x=text.replace(/\b(z\.\s?B|d\.\s?h|u\.\s?a|bzw|ca|Dr|Nr|Prof|Mr|Mrs|vs|St)\./g,m=>m.replace(/\./g,'§')).replace(/(\d)\.(\d)/g,'$1§$2');
+  const parts=x.match(/[^.!?…]+(?:[.!?…]+["”“»')\]]*|$)/g)||[x],out=[];
+  for(let p of parts){p=p.trim().replace(/§/g,'.');if(!p)continue;const end=p.slice(-1),base=end==='?'?460:end==='!'?400:end==='…'?420:360;
+    if(p.length>120){const ch=breakLong(p);ch.forEach((c,i)=>out.push({t:c,pause:i<ch.length-1?150:base+rnd(0,160)}))}else out.push({t:p,pause:base+rnd(0,160)})}
+  return out}
+function breakLong(p){const toks=p.split(/(?<=[,;:–—])\s+/),res=[];let cur='';for(const tk of toks){if((cur+' '+tk).length>110&&cur){res.push(cur.trim());cur=tk}else cur+=' '+tk}if(cur.trim())res.push(cur.trim());return res}
+async function say(ctx,text,o={}){
+  const lang=S.set.lang;text=cleanSpeech(text);if(!text)return;
+  const segs=splitSegs(text);
+  if(S.set.humOn&&S.set.humTalk&&S.set.natural)segs.forEach(sg=>{if(sg.t.length>70&&Math.random()<.15&&sg.t.includes(', '))sg.t=sg.t.replace(', ',', '+pick(PH[lang].hum.hes)+' ')});
+  if(o.filler&&S.set.natural&&Math.random()<.35)segs.unshift({t:pick(PH[lang].filler),pause:300,filler:true});
+  const plan=segs.map(sg=>{
+    const q=/\?\s*$/.test(sg.t),ex=/!\s*$/.test(sg.t);
+    const seg={text:sg.t,lang,pitch:S.set.pitch,rate:S.set.rate,who:o.who||'aria'};
+    if(S.set.natural){seg.pitch+=rnd(-.06,.06)+(q?.07:0)+(ex?.04:0)-(sg.filler?.05:0);seg.rate+=rnd(-.04,.04)-(q?.03:0)-(sg.filler?.12:0)}
+    if(S.set.humOn&&S.set.humProsody){const sn=sentiment(sg.t,lang);if(sn>0){seg.pitch+=.05;seg.rate+=.03}else if(sn<0){seg.pitch-=.06;seg.rate-=.06}}
+    seg.pitch=clamp(seg.pitch,.5,2);seg.rate=clamp(seg.rate,.5,1.8);
+    return{sg,seg}});
+  plan.slice(0,2).forEach(x=>prefetch(x.seg));
+  for(let i=0;i<plan.length;i++){
+    const{sg,seg}=plan[i];
+    if(o.who==='co')setExpr('friendly',1800);else if(o.expr&&i===0&&!sg.filler)setExpr(o.expr,2600);else if(sg.filler)setExpr('thinking',1800);else autoExpr(sg.t);
+    if(plan[i+2])prefetch(plan[i+2].seg);
+    await speakSeg(ctx,seg);await sleep(ctx,S.set.natural?sg.pause:120);if(R.brk.length&&!o.noBreak)await runBreak(ctx);if(R.polls.length&&!o.noBreak)await runPollQueue(ctx)}}
+
+/* ============================== Spracherkennung ============================== */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const REC={r:null,on:false,text:'',idx:0,cb:null,timer:null};
+function setMicState(){}
+function startRec(cb){
+  if(!S.set.mic)return false;if(!SR){toastOnce('m_srNo');return false}
+  REC.on=true;REC.cb=cb;REC.text='';REC.idx=Math.max(0,LANG_ORDER.indexOf(S.set.lang));spawnRec();return true}
+function spawnRec(){
+  if(!REC.on)return;const r=new SR();REC.r=r;
+  r.lang=LANGS[S.set.mix?LANG_ORDER[REC.idx%3]:S.set.lang].bcp;r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
+  let got=false;
+  r.onresult=e=>{got=true;let f='',i2='';for(let i=0;i<e.results.length;i++){if(e.results[i].isFinal)f+=e.results[i][0].transcript;else i2+=e.results[i][0].transcript}
+    REC.text=(f+' '+i2).trim();REC.cb.onHeard();clearTimeout(REC.timer);REC.timer=setTimeout(commitRec,S.set.reactMs)};
+  r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){REC.on=false;S.set.mic=false;syncUI();save();toast(t('m_micDenied'))}};
+  r.onend=()=>{if(!REC.on)return;if(REC.text){commitRec();return}if(!got)REC.idx++;setTimeout(spawnRec,250)};
+  try{r.start()}catch{}}
+function commitRec(){if(!REC.on||!REC.text)return;const txt=REC.text,cb=REC.cb;stopRec();cb.onText(txt)}
+function stopRec(){REC.on=false;clearTimeout(REC.timer);try{REC.r&&REC.r.abort()}catch{}REC.r=null}
+
+function awaitAnswer(ctx,sec){return new Promise((resolve,reject)=>{
+  if(ctx.abort)return reject(ctx.abort);
+  if(R.pending){const p=R.pending;R.pending=null;epLog('user',p);return resolve(p)}
+  let done=false,heard=false,rem=sec,total=sec,tm=null;
+  const cleanup=()=>{done=true;WT.c(tm);stopRec();R.answerWait=null;ctx.aborts.delete(ab);hideCD()};
+  const finish=v=>{if(done)return;cleanup();if(v)epLog('user',v);resolve(v)};
+  const ab=e=>{if(done)return;cleanup();reject(e)};
+  ctx.aborts.add(ab);
+  R.answerWait={finish,activity:()=>{if(isFinite(sec)){rem=Math.max(rem,sec)+6;total=Math.max(total,rem)}}};
+  const mic=startRec({onHeard:()=>{heard=true;humNod();cdUpdate(rem,total,t('listening'))},onText:finish});
+  const label=mic?t('listening'):t('answerIn');cdUpdate(rem,total,label);
+  if(isFinite(sec))tm=WT.i(()=>{if(R.paused||heard)return;rem-=.1;cdUpdate(rem,total,label);if(rem<=0)finish(null)},100)})}
+
+/* ============================== RSS / Übersetzung ============================== */
+function plain(h){if(!h)return'';const d=new DOMParser().parseFromString(h,'text/html');return(d.body.textContent||'').replace(/\s+/g,' ').trim()}
+async function fetchText(url,ms=9000){const c=new AbortController(),tm=setTimeout(()=>c.abort(),ms);try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.text()}finally{clearTimeout(tm)}}
+function parseFeedXML(xml){
+  const doc=new DOMParser().parseFromString(xml,'text/xml');if(doc.querySelector('parsererror'))throw new Error('xml');
+  return[...doc.querySelectorAll('item, entry')].slice(0,40).map(n=>{
+    const g=tag=>{const e=n.getElementsByTagName(tag)[0];return e?e.textContent:''};
+    let link=g('link');if(!link){const l=n.getElementsByTagName('link')[0];link=(l&&l.getAttribute('href'))||''}
+    const enc=n.getElementsByTagName('enclosure')[0],au=enc?(enc.getAttribute('url')||''):'',ty=enc?(enc.getAttribute('type')||''):'';
+    return{title:plain(g('title')),text:plain(g('description')||g('summary')||g('content:encoded')||g('content')),link,audio:(/\.(mp3|m4a|aac|ogg|opus|wav)(\?|$)/i.test(au)||/audio/i.test(ty))?au:''}}).filter(i=>i.title)}
+async function fetchFeed(url,ms=9000){
+  const tries=[()=>fetchText(url,ms),()=>fetchText('https://api.allorigins.win/raw?url='+encodeURIComponent(url),ms),()=>fetchText('https://corsproxy.io/?'+encodeURIComponent(url),ms)];
+  for(const f of tries){try{const it=parseFeedXML(await f());if(it.length)return it}catch{}}
+  try{const r=await fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(url));const j=await r.json();
+    if(j.status==='ok'&&j.items&&j.items.length)return j.items.slice(0,40).map(i=>({title:plain(i.title),text:plain(i.description||i.content),link:i.link||'',audio:(i.enclosure&&i.enclosure.link)||''})).filter(i=>i.title)}catch{}
+  throw new Error('feed')}
+function filterWords(){return S.set.filter.split(/[\n,]/).map(s=>s.trim().toLowerCase()).filter(Boolean)}
+function allFeeds(){return[...FEEDS,...S.customFeeds]}
+function currentFeed(){const a=allFeeds();return a.find(f=>f.id===S.set.feedId)||a.find(f=>f.l===S.set.lang&&f.c==='general')||a[0]}
+async function loadFeed(feed){
+  toast(t('m_loading'),8000);let items;
+  if(feed.demo)items=DEMO[feed.l].map(d=>({...d,link:''}));
+  else{try{items=await fetchFeed(feed.u)}catch{toast(t('m_feedErr'));items=DEMO[feed.l].map(d=>({...d,link:''}))}}
+  const fw=filterWords();
+  items=items.filter(i=>!fw.some(w=>(i.title+' '+i.text).toLowerCase().includes(w)));
+  R.topics=items.map(i=>({...i,src:'rss',feedName:feed.n,lang:feed.l}));R.loadedFeedId=feed.id;R.idx=-1;renderTopics();
+  if(!R.topics.length)toast(t('m_noTopics'));else if(!feed.demo&&items.length)toast(feed.n+': '+items.length,1800)}
+
+const TR_CACHE=new Map();
+function glossaryTerms(){return S.set.glossary.split(/[\n,]/).map(s=>s.trim()).filter(Boolean).sort((a,b)=>b.length-a.length)}
+const decodeEnt=s=>{const e=document.createElement('textarea');e.innerHTML=s;return e.value};
+async function myMemory(ctx,text,from,to){
+  const r=await guard(ctx,fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair='+from+'|'+to));
+  const j=await r.json();const tr=j&&j.responseData&&j.responseData.translatedText;
+  if(!tr||/MYMEMORY WARNING|QUERY LENGTH|INVALID/i.test(tr)||(j.responseStatus&&+j.responseStatus!==200))throw new Error('mm');return decodeEnt(tr)}
+async function translatePiece(ctx,piece,from,to){
+  const m=piece.match(/^(\s*)([\s\S]*?)(\s*)$/);if(!/[A-Za-zÀ-ÿĞğŞşİı]/.test(m[2]))return piece;
+  const key=from+to+m[2];if(TR_CACHE.has(key))return m[1]+TR_CACHE.get(key)+m[3];
+  const sents=m[2].match(/[^.!?]+[.!?]*\s*/g)||[m[2]],chunks=[];let cur='';
+  for(const s of sents){if((cur+s).length>420&&cur){chunks.push(cur);cur=s}else cur+=s}if(cur)chunks.push(cur);
+  const out=[];for(const c of chunks)out.push((await myMemory(ctx,c.trim(),from,to)));
+  const res=out.join(' ');TR_CACHE.set(key,res);return m[1]+res+m[3]}
+async function llmTranslate(ctx,text,from,to){
+  const terms=glossaryTerms();
+  const r=await guard(ctx,fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+S.set.apiKey},
+    body:JSON.stringify({model:S.set.apiModel,temperature:0,messages:[{role:'system',content:`Translate from ${PH[from].langName} to ${PH[to].langName}. Output only the translation. Keep these terms exactly unchanged: ${terms.join(', ')||'-'}.`},{role:'user',content:text}]})}));
+  if(!r.ok)throw new Error('openai '+r.status);const j=await r.json();return j.choices[0].message.content.trim()}
+async function translateText(ctx,text,from,to){
+  if(!text||from===to)return text;
+  if(S.set.apiKey){try{return await llmTranslate(ctx,text,from,to)}catch(e){if(e===CANCEL||e===SKIP||ctx.abort)throw e}}
+  const terms=glossaryTerms();
+  if(!terms.length)return translatePiece(ctx,text,from,to);
+  const re=new RegExp('('+terms.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi');
+  const parts=text.split(re),out=[];
+  for(let i=0;i<parts.length;i++)out.push(i%2?parts[i]:await translatePiece(ctx,parts[i],from,to));
+  return out.join('')}
+function splitSentences(s){s=(s||'').replace(/\s+/g,' ').trim();if(!s)return[];return(s.replace(/(\d)\.(\d)/g,'$1§$2').match(/[^.!?]+[.!?]+/g)||[s]).map(x=>x.replace(/§/g,'.').trim()).filter(Boolean)}
+async function prepareTopic(ctx,raw,lang){
+  const base={title:raw.title,text:raw.text||'',src:topicSrc(raw),feedName:raw.feedName||'',lang,audio:raw.audio||'',link:raw.link||''};
+  if(!S.set.autoTrans||!raw.lang||raw.lang===lang)return base;
+  raw._tr=raw._tr||{};const ck=lang+S.set.len;if(raw._tr[ck])return{...raw._tr[ck],src:topicSrc(raw)};
+  const n=S.set.len==='long'?4:2;const body=splitSentences(base.text).slice(0,n).join(' ').slice(0,S.set.len==='long'?900:450);
+  try{base.title=await translateText(ctx,raw.title,raw.lang,lang);base.text=await translateText(ctx,body,raw.lang,lang);raw._tr[ck]={...base}}
+  catch(e){if(e===CANCEL||e===SKIP||ctx.abort)throw e;toastOnce('m_trErr')}
+  return base}
+
+/* ============================== Textgenerierung ============================== */
+const kwWords=(s,lang,preferCap)=>{const w=(s||'').match(/[A-Za-zÀ-ÿĞğŞşİıÇçÖöÜü0-9]{5,}/g)||[];const c=w.filter(x=>!LEX[lang].includes(x.toLowerCase()));
+  const pool=(preferCap&&lang!=='tr'&&c.filter(x=>/^[A-ZÄÖÜ]/.test(x)).length)?c.filter(x=>/^[A-ZÄÖÜ]/.test(x)):c;return pool.sort((a,b)=>b.length-a.length)[0]||''};
+function tpl(kind,d){const L=PH[d.lang],st=S.set.talk==='debate'?'debate':'podcast';
+  switch(kind){
+  case'summary':{const title=(d.t.title||'').replace(/[.!?\s]+$/,'');const long=S.set.len==='long';
+    const sents=splitSentences(d.t.text).filter(s=>s.length>25&&s.toLowerCase()!==title.toLowerCase()).slice(0,long?4:1);
+    const intro=pick(d.t.src==='audio'?L.audioIntro:d.t.src==='podcast'?L.podIntro:L.intro[S.set.talk]||L.intro.podcast).replace('{title}',title).replace('{src}',d.t.feedName||'');
+    const out=[intro];sents.forEach((s,i)=>out.push(L.conn[i%L.conn.length]+' '+s));
+    if(long&&d.t.feedName&&d.t.src==='rss')out.push(L.src.replace('{src}',d.t.feedName));return out.join(' ')}
+  case'question':return pick(L.q[st]);
+  case'ack':{const kw=kwWords(d.answer,d.lang);let r=kw?pick(L.ackKw).replace('{kw}',kw):pick(L.ack);
+    if(S.set.humOn&&S.set.humTalk){const sn=sentiment(d.answer,d.lang),nm=(S.set.userName||'').trim();let pre='';
+      if(sn>0)pre=pick(L.hum.empPos);else if(sn<0)pre=pick(L.hum.empNeg);
+      else if(nm&&Math.random()<.4)pre=pick(L.hum.nameAck).replace('{name}',nm);
+      else if(S.set.talk!=='debate'&&S.set.greet!=='professional'&&Math.random()<.2)pre=pick(L.hum.laugh);
+      if(pre)r=pre+' '+r}
+    return r}
+  case'follow':return pick(L.follow);
+  case'brief':return pick(L.brief);
+  case'opinion':return pick(L.op[st]).replace('{kw}',kwWords(d.t.title,d.lang,true)||L.thisTopic);
+  case'thanks':return pick(L.thanks);
+  case'trans':return pick(L.trans);
+  case'coComment':return pick(L.co.comment).replace('{kw}',kwWords(d.t.title,d.lang,true)||L.thisTopic);
+  case'coOpinion':return pick(L.co.op).replace('{kw}',kwWords(d.t.title,d.lang,true)||L.thisTopic)}}
+async function llmGen(ctx,kind,d){
+  const L=PH[d.lang],set=S.set;
+  const style={podcast:'casual, warm podcast chat',debate:'critical, sharp but fair debate host',quiz:'playful quiz host'}[set.talk];
+  const sys=`${kind.startsWith('co')?'You are '+set.coName+', the witty, slightly contrarian co-host next to the TV host Aria.':'You are Aria, a charismatic live TV and podcast host.'} Reply ONLY in ${L.langName}. Style: ${style}. Write natural spoken language: no markdown, no emojis, no lists, no stage directions. Never use the words "virtual opinion". Keep these terms unchanged: ${glossaryTerms().join(', ')||'-'}.`;
+  const tasks={summary:`Summarize this topic in your own words (never read it verbatim). ${set.len==='long'?'Give 4-6 sentences.':'Give 1-2 short sentences.'} Do not ask a question.`,
+    question:`Ask the audience ONE open, engaging question about this topic${set.talk==='debate'?', provocative but fair':''}.`,
+    ack:`A viewer answered: "${d.answer}". React to the content of the answer in 1-2 sentences. Do not ask a question.`,
+    follow:`The viewer answered: "${d.answer}". Ask ONE concise follow-up question that digs deeper.`,
+    brief:`The viewer answered: "${d.answer}". Give one short closing reaction sentence.`,
+    opinion:`Give your own personal opinion on this topic in 2-3 sentences${set.talk==='debate'?', critically':''}. Start naturally, for example ${L.opStarts}.`,
+    coComment:`Give a short spoken reaction (1-2 sentences) to this topic as the co-host. Do not ask a question.`,
+    coOpinion:`Give your own slightly different opinion as the co-host in 1-2 sentences, politely contradicting Aria.`,
+    poll:`Create one quick audience poll about this topic. Reply ONLY with JSON like {"q":"question","o":["option1","option2","option3"]} with 3 short options (max 3 words each).`};
+  if(!tasks[kind])return null;
+  const user=`Topic title: ${d.t.title}\nTopic text: ${d.t.text}\nSource: ${d.t.feedName||'audio file'}\n\nTask: ${tasks[kind]}`;
+  const r=await guard(ctx,fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+set.apiKey},
+    body:JSON.stringify({model:set.apiModel,temperature:.8,max_tokens:260,messages:[{role:'system',content:sys},{role:'user',content:user}]})}));
+  if(!r.ok)throw new Error('openai '+r.status);const j=await r.json();return(j.choices&&j.choices[0]&&j.choices[0].message.content||'').trim()}
+async function gen(ctx,kind,d){
+  if(S.set.apiKey){try{const x=await llmGen(ctx,kind,d);if(x)return x}catch(e){if(e===CANCEL||e===SKIP||ctx.abort)throw e;toastOnce('m_aiErr')}}
+  return tpl(kind,d)}
+/* Quiz (Lückentext) */
+function makeQuiz(tp,lang){
+  const src=splitSentences(tp.text).find(s=>{const n=s.split(' ').length;return n>=6&&n<=32})||tp.title;
+  const num=src.match(/\d[\d.,]*/);let ans=num?num[0].replace(/[.,]$/,''):'';
+  if(!ans){const w=src.split(' ').slice(1).map(x=>x.replace(/[^A-Za-zÀ-ÿĞğŞşİıÇçÖöÜü]/g,'')).filter(x=>x.length>=6&&!LEX[lang].includes(x.toLowerCase()));ans=w.sort((a,b)=>b.length-a.length)[0]||''}
+  if(!ans)return null;return{ans,display:src.replace(ans,'___')}}
+const nrm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9]/g,'');
+function quizOk(q,ans){if(ans===null||ans===undefined)return false;const a=nrm(q.ans),n=nrm(ans);if(n===a)return true;
+  const toks=String(ans).toLowerCase().split(/[^\p{L}\p{N}]+/u).map(nrm).filter(Boolean);
+  if(/^\d+$/.test(a))return toks.includes(a);return a.length>=4?n.includes(a):toks.includes(a)}
+function quizReveal(q,ans,lang){const L=PH[lang].quiz;if(ans===null)return L.none.replace('{a}',q.ans);return(quizOk(q,ans)?L.ok:L.no).replace('{a}',q.ans)}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function makeOptions(q,tp,lang){
+  const a=q.ans,pool=[];
+  if(/^\d[\d.,]*$/.test(a)){const n=parseFloat(a.replace(/\./g,'').replace(',','.'));
+    if(isFinite(n))[n+1,n-1,n*2,Math.round(n/2),n+10,n+2,n-2].forEach(x=>{if(x>=0&&String(x)!==a)pool.push(String(Math.round(x*100)/100))})}
+  else{const src=[tp.text,tp.title].concat(R.topics.map(x=>(x.text||'')+' '+x.title)).join(' ');
+    shuffle(src.match(/[A-Za-zÀ-ÿĞğŞşİıÇçÖöÜü]{5,}/g)||[]).forEach(w=>{if(!LEX[lang].includes(w.toLowerCase())&&nrm(w)!==nrm(a))pool.push(w)})}
+  const seen=new Set([nrm(a)]),d=[];
+  for(const x of pool){const k=nrm(x);if(k&&!seen.has(k)){seen.add(k);d.push(x)}if(d.length===3)break}
+  return d.length<3?null:shuffle([a,...d])}
+function scoreLine(){return S.set.scoreOn?' '+PH[S.set.lang].quiz.score.replace('{p}',S.set.score.pts):''}
+function scoreRecord(ok){
+  if(!S.set.scoreOn)return;const s=S.set.score;s.total++;
+  if(ok){s.streak++;s.right++;s.best=Math.max(s.best,s.streak);s.pts+=10+Math.min(15,(s.streak-1)*5)}else s.streak=0;
+  save();updateScore();const el=$('#score');el.classList.add('pop');setTimeout(()=>el.classList.remove('pop'),500)}
+function updateScore(){const s=S.set.score,el=$('#score');el.hidden=!S.set.scoreOn;if(!S.set.scoreOn)return;
+  el.textContent='🏆 '+s.pts+' '+t('pts')+' · '+t('streak')+' '+s.streak+' · '+s.right+'/'+s.total}
+$('#scoreReset').onclick=()=>{S.set.score={pts:0,right:0,total:0,streak:0,best:0};save();updateScore()};
+
+/* ============================== Moderationsablauf ============================== */
+async function doTopic(ctx,raw){
+  R.pending=null;const set=S.set;const quizTopic=set.talk==='quiz'||(set.quizInter&&(++R.quizN)%3===0);
+  if(set.brkOn&&set.brkAnnounce&&BRK.items.length&&(++R.brkN)%3===0){const it=pick(BRK.items);R.brk.push({text:it.title,lang:it.lang});await runBreak(ctx)}
+  let tp=await prepareTopic(ctx,raw,set.lang);showTicker(tp);
+  const topicSn=(set.humOn&&set.humProsody)?sentiment(tp.title+' '+tp.text,set.lang):0;
+  const d=(x={})=>({t:tp,lang:set.lang,...x});
+  let quiz=null,answered=false;
+  const canWait=!set.auto||set.stepClosing,waitSec=set.auto?set.countdown:Infinity;
+  const wait=()=>canWait?awaitAnswer(ctx,waitSec):Promise.resolve(null);
+  const relang=async()=>{if(tp.lang!==set.lang){tp=await prepareTopic(ctx,raw,set.lang);showTicker(tp)}};
+  if(set.stepSummary){setExpr('friendly',2500);await say(ctx,await gen(ctx,'summary',d()),{filler:true})}else await sleep(ctx,500);
+  if(set.podOn&&set.podFeedOn&&tp.src==='podcast'&&tp.audio)await playClip(ctx,tp);
+  if(set.coOn&&set.coComment&&set.stepSummary)await say(ctx,await gen(ctx,'coComment',d()),{who:'co'});
+  if(set.pollOn&&(++R.pollN)%(+set.pollEvery||1)===0)await runPoll(ctx,await makePoll(ctx,tp,set.lang));
+  {const cb=humCallback(set,quizTopic);if(cb)await say(ctx,cb,{noBreak:true})}
+  let ans=null;
+  if(set.stepQuestion){
+    let q;
+    if(quizTopic){quiz=makeQuiz(tp,set.lang);if(quiz)quiz.opts=makeOptions(quiz,tp,set.lang);if(quiz)q=PH[set.lang].quiz.q.replace('{s}',quiz.display.replace('___',PH[set.lang].quiz.blank))}
+    if(!q)q=await gen(ctx,'question',d());
+    if(quiz&&quiz.opts&&set.quizBtns)showInter('quiz',quiz.display.replace('___','____'),quiz.opts,null);
+    try{await say(ctx,q,{expr:'thinking'});ans=await wait()}finally{hideInter()}}
+  if(ans){answered=true;humMem(ans,set.lang);await adoptLang(ctx,ans);await relang();
+    if(quiz){const ok=quizOk(quiz,ans);scoreRecord(ok);await say(ctx,quizReveal(quiz,ans,set.lang)+scoreLine(),{expr:ok?'wink':'surprised'})}
+    else if(set.stepReact){
+      await say(ctx,await gen(ctx,'ack',d({answer:ans})),{filler:true});
+      await say(ctx,await gen(ctx,'follow',d({answer:ans})),{expr:'thinking'});
+      const a2=await wait();
+      if(a2){await adoptLang(ctx,a2);await relang();await say(ctx,await gen(ctx,'brief',d({answer:a2})))}
+    }else await say(ctx,await gen(ctx,'brief',d({answer:ans})))}
+  if(set.stepClosing){const m=set.closing;
+    if(quiz&&!answered){scoreRecord(false);await say(ctx,quizReveal(quiz,null,set.lang)+scoreLine(),{expr:'wink'})}
+    if(!quiz&&(m==='A'||m==='C')&&set.humOn)await sleep(ctx,rnd(500,900));
+    if(!quiz&&(m==='A'||m==='C'))await say(ctx,await gen(ctx,'opinion',d()),{filler:true,expr:'thinking'});
+    if(!quiz&&(m==='A'||m==='C')&&set.coOn&&set.coOpinion)await say(ctx,await gen(ctx,'coOpinion',d()),{who:'co'});
+    if(m==='B'||m==='C'){await say(ctx,await gen(ctx,(m==='B'&&answered)?'trans':'thanks',d()),{expr:topicSn<0?'concerned':'wink'});if(set.sfxApplause&&topicSn>=0)playSfx('applause')}
+    else if(quiz)await say(ctx,await gen(ctx,'trans',d()))}
+  if(!set.auto)await idle(ctx);else await sleep(ctx,700)}
+async function runShow(startIdx=0,greet=false){
+  if(S.set.ambient)ambSync();if(S.set.brkOn)loadBreaking();const ctx=newCtx();R.running=true;R.paused=false;R.jump=null;updateTransport();
+  try{
+    const newEp=epActive()&&(greet||!EP.t0);if(newEp)epStart();
+    if(greet&&S.set.sfxJingle){const dj=playSfx('jingle');if(dj)await sleep(ctx,dj*700)}
+    if(greet&&S.set.greetNew)await say(ctx,greetText(),{expr:'friendly'});
+    if(newEp)await say(ctx,epText('intro'),{expr:'friendly'});
+    let i=startIdx;
+    for(;;){
+      if(!R.topics.length)break;
+      if(i>=R.topics.length){if(S.set.loop)i=0;else{await epOutro(ctx);await say(ctx,byeText());break}}
+      R.idx=i;renderTopics();if(S.set.sfxTopic)playSfx('ding');epChapter(R.topics[i]);
+      try{await doTopic(ctx,R.topics[i])}catch(e){if(e!==SKIP)throw e;ctx.abort=null;R.paused=false}
+      if(R.jump!=null){i=R.jump;R.jump=null}else i++}
+  }catch(e){if(e!==CANCEL){console.error(e);toast(String(e&&e.message||e))}}
+  finally{if(R.ctx===ctx)endUI()}}
+function endUI(){R.running=false;R.paused=false;R.idx=-1;hideCD();hideTicker();setSpeakingState(false);updateTransport();renderTopics()}
+async function startShow(){
+  if(R.running)return;
+  const f=currentFeed();let greet=false;
+  if(!R.topics.length||R.loadedFeedId!==f.id){await loadFeed(f);greet=true}
+  if(!R.topics.length)return;runShow(0,greet)}
+async function loadAndStart(){const f=currentFeed();await loadFeed(f);if(R.topics.length)runShow(0,true)}
+async function stopShow(){
+  if(!R.running)return;const ctx=newCtx();R.running=true;updateTransport();
+  try{await epOutro(ctx);await say(ctx,byeText());if(S.set.sfxJingle){const dj=playSfx('jingle');if(dj)await sleep(ctx,dj*900)}}catch{}
+  finally{if(R.ctx===ctx)endUI()}}
+function skipTopic(){if(!R.running)return;R.ctx.abort=SKIP;R.paused=false;abortAll(R.ctx);doResume()}
+function jumpTo(i){if(R.running){R.jump=i;skipTopic()}else if(R.topics[i])runShow(i,false)}
+function togglePause(){if(!R.running)return;R.paused?doResume():doPause()}
+async function chatReply(text){
+  const ctx=newCtx();R.running=true;updateTransport();
+  try{await adoptLang(ctx,text);const raw=R.topics[Math.max(0,R.idx)];
+    const tp=raw?await prepareTopic(ctx,raw,S.set.lang):{title:'',text:'',src:'rss',feedName:'',lang:S.set.lang};
+    const d={t:tp,lang:S.set.lang,answer:text};
+    await say(ctx,await gen(ctx,'ack',d),{filler:true});await say(ctx,await gen(ctx,'follow',d),{expr:'thinking'})}
+  catch(e){if(e!==CANCEL&&e!==SKIP)console.error(e)}
+  finally{if(R.ctx===ctx){R.running=false;updateTransport()}}}
+
+/* ============================== Audio / MP3 ============================== */
+function decText(a){const e=a[0],b=a.subarray(1);const dec=e===1?new TextDecoder('utf-16'):e===2?new TextDecoder('utf-16be'):e===3?new TextDecoder('utf-8'):new TextDecoder('iso-8859-1');return dec.decode(b).replace(/\0/g,'').trim()}
+async function readID3(file){try{
+  const b=new Uint8Array(await file.slice(0,262144).arrayBuffer());if(String.fromCharCode(b[0],b[1],b[2])!=='ID3')return{};
+  const ver=b[3],size=((b[6]&127)<<21)|((b[7]&127)<<14)|((b[8]&127)<<7)|(b[9]&127);let p=10;const end=Math.min(10+size,b.length),out={};
+  while(p+10<=end){const id=String.fromCharCode(b[p],b[p+1],b[p+2],b[p+3]);
+    const fs=ver===4?((b[p+4]&127)<<21)|((b[p+5]&127)<<14)|((b[p+6]&127)<<7)|(b[p+7]&127):(b[p+4]<<24)|(b[p+5]<<16)|(b[p+6]<<8)|b[p+7];
+    if(!fs||fs<0||!/^[A-Z0-9]{4}$/.test(id)||p+10+fs>b.length)break;
+    if(id==='TIT2'||id==='TPE1'||id==='TALB')out[id]=decText(b.subarray(p+10,p+10+fs));p+=10+fs}
+  return out}catch{return{}}}
+const WH={german:'de',turkish:'tr',english:'en'};
+async function whisper(file){
+  if(file.size>25*1024*1024)throw new Error('size');
+  const fd=new FormData();fd.append('file',file);fd.append('model','whisper-1');fd.append('response_format','verbose_json');
+  const r=await fetch('https://api.openai.com/v1/audio/transcriptions',{method:'POST',headers:{Authorization:'Bearer '+S.set.apiKey},body:fd});
+  if(!r.ok)throw new Error('whisper '+r.status);return r.json()}
+async function addAudio(file){
+  const tags=await readID3(file);const base=file.name.replace(/\.[^.]+$/,'');
+  const item={src:'audio',title:[tags.TPE1,tags.TIT2||base].filter(Boolean).join(' – '),text:[tags.TALB,tags.TPE1].filter(Boolean).join(', '),lang:S.set.lang,feedName:'',file,link:''};
+  if(S.set.apiKey){toast(t('m_whisper'),15000);try{const j=await whisper(file);item.text=(j.text||'').trim();if(j.language&&WH[String(j.language).toLowerCase()])item.lang=WH[String(j.language).toLowerCase()]}catch{toast(t('m_whisperErr'))}}
+  R.topics.push(item);R.audioItem=item;renderTopics();toast(t('m_audioAdded'))}
+function listenAudio(){
+  const it=R.audioItem;if(!it||!it.file)return toast(t('m_noAudio'));if(!SR)return toast(t('m_srNo'));
+  const au=new Audio(URL.createObjectURL(it.file));const r=new SR();r.lang=LANGS[it.lang].bcp;r.continuous=true;r.interimResults=false;let txt='',stop=false;
+  r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)txt+=' '+e.results[i][0].transcript};
+  r.onend=()=>{if(!stop)try{r.start()}catch{}};
+  au.onended=()=>{setTimeout(()=>{stop=true;try{r.abort()}catch{}it.text=(it.text+' '+txt).trim();toast(t('m_listenDone'))},1500)};
+  try{r.start()}catch{}au.play()}
+
+/* ============================== UI-Bindung ============================== */
+function applyI18n(){
+  document.documentElement.lang=S.set.lang;
+  $$('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));$$('[data-ph]').forEach(e=>e.placeholder=t(e.dataset.ph));$$('[data-t]').forEach(e=>e.title=t(e.dataset.t));
+  document.title=t('appTitle');
+  $$('[data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===S.set.lang));$('#mixBtn').classList.toggle('on',S.set.mix);
+  renderFeedSelectors();fillVoiceSelect();fillTtsVoices();renderTopics();renderCustomFeeds();updateTransport();syncOutputs()}
+function setLang(l){if(!LANGS[l])return;S.set.lang=l;save();applyI18n()}
+function renderFeedSelectors(){
+  const cs=$('#catSel');cs.textContent='';cs.appendChild(new Option(t('cat_all'),'all'));CATS.forEach(c=>cs.appendChild(new Option(t('cat_'+c),c)));cs.value=S.set.cat;
+  const fs=$('#feedSel');fs.textContent='';const list=allFeeds().filter(f=>S.set.cat==='all'||f.c===S.set.cat);
+  list.forEach(f=>fs.appendChild(new Option(feedMark(f.id)+'['+f.l.toUpperCase()+'] '+f.n,f.id)));
+  const cur=currentFeed();if(list.some(f=>f.id===cur.id))fs.value=cur.id;else if(list.length){fs.value=list[0].id;S.set.feedId=list[0].id}
+  const cc=$('#cCat');cc.textContent='';CATS.forEach(c=>cc.appendChild(new Option(t('cat_'+c),c)));fillBrkFeeds()}
+function renderCustomFeeds(){const ul=$('#customList');ul.textContent='';
+  S.customFeeds.forEach(f=>{const li=document.createElement('li');const s=document.createElement('span');s.textContent='['+f.l.toUpperCase()+'] '+f.n;const b=document.createElement('button');b.textContent=t('del');
+    b.onclick=e=>{e.stopPropagation();S.customFeeds=S.customFeeds.filter(x=>x.id!==f.id);save();renderFeedSelectors();renderCustomFeeds()};li.appendChild(s);li.appendChild(b);li.onclick=()=>{S.set.feedId=f.id;S.set.cat='all';save();renderFeedSelectors()};ul.appendChild(li)})}
+function syncOutputs(){$$('[data-o]').forEach(o=>{const k=o.dataset.o,v=S.set[k];o.textContent=k==='reactMs'?(v/1000).toFixed(1)+' s':(k==='countdown'||k==='pollSec'||k==='podSnippet'||k==='podStart')?v+' s':(+v).toFixed(2)})}
+function syncUI(){$$('[data-s]').forEach(e=>{const v=S.set[e.dataset.s];if(e.type==='checkbox')e.checked=!!v;else e.value=v});syncOutputs();updateLogo();applyTheme();ttsUI();applyFeatures();$$('[data-tog]').forEach(b=>b.classList.toggle('on',!!S.set[b.dataset.tog]));$('#lower').classList.toggle('nobar',!(S.set.showLower&&R.running));$('#mixBtn').classList.toggle('on',S.set.mix)}
+$$('[data-s]').forEach(e=>{const h=()=>{const k=e.dataset.s;S.set[k]=e.type==='checkbox'?e.checked:e.type==='range'?+e.value:e.value;save();syncOutputs();
+  if(k==='mix')$('#mixBtn').classList.toggle('on',S.set.mix);if(k==='logoText')updateLogo();if(k==='theme')applyTheme();if(/^(tts|azure)/.test(k)){toastKeys.delete('tfazure');toastKeys.delete('tfpiper')}if(k==='ttsEngine')fillTtsVoices();applyFeatures();if(k==='brkOn'||k==='brkFeedId'){BRK.sig='';loadBreaking(true)}if(k==='ttsOn'||k==='ttsEngine')ttsUI();if(k==='ambient'||k==='ambVol'||k==='ambStyle')ambSync();if(k==='showLower'&&R.running)$('#lower').classList.toggle('nobar',!S.set.showLower);if(k==='showCaps'&&!S.set.showCaps)setCaption('')};
+  e.addEventListener(e.type==='range'||e.type==='text'||e.tagName==='TEXTAREA'||e.type==='password'?'input':'change',h)});
+$$('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
+$('#mixBtn').onclick=()=>{S.set.mix=!S.set.mix;save();syncUI()};
+$('#catSel').onchange=e=>{S.set.cat=e.target.value;save();renderFeedSelectors()};
+$('#feedSel').onchange=e=>{S.set.feedId=e.target.value;save()};
+$('#voiceSel').onchange=e=>{S.set.voice[S.set.lang]=e.target.value;save()};
+$('#loadBtn').onclick=loadAndStart;$('#startBtn').onclick=startShow;$('#pauseBtn').onclick=togglePause;$('#nextBtn').onclick=skipTopic;$('#stopBtn').onclick=stopShow;
+$('#cPause').onclick=togglePause;$('#cNext').onclick=skipTopic;$('#cExit').onclick=()=>toggleCinema(false);
+$('#testVoice2').onclick=()=>$('#testVoice').click();
+$('#testVoice').onclick=async()=>{const ctx=newCtx();R.running=false;try{await say(ctx,PH[S.set.lang].sample,{expr:'friendly'})}catch{}};
+$$('[data-expr]').forEach(b=>b.onclick=()=>setExpr(b.dataset.expr,3500,true));
+$('#cAdd').onclick=()=>{const n=$('#cName').value.trim(),u=$('#cUrl').value.trim();if(!n||!/^https?:\/\//i.test(u))return;
+  const f={id:'c'+Date.now().toString(36),n:n.slice(0,80),c:$('#cCat').value,l:$('#cLang').value,u,custom:1};S.customFeeds.push(f);S.set.feedId=f.id;S.set.cat='all';save();$('#cName').value='';$('#cUrl').value='';renderFeedSelectors();renderCustomFeeds()};
+$('#audioFile').onchange=e=>{const f=e.target.files[0];if(f)addAudio(f);e.target.value=''};
+$('#audioListen').onclick=listenAudio;
+$('#logoFile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>1.5*1024*1024){toast('max 1.5 MB');return}const r=new FileReader();r.onload=()=>{S.logoImg=String(r.result);save();updateLogo()};r.readAsDataURL(f);e.target.value=''};
+$('#logoClear').onclick=()=>{S.logoImg='';save();updateLogo()};
+$('#ansForm').onsubmit=e=>{e.preventDefault();const i=$('#ansIn'),v=i.value.trim();if(!v)return;i.value='';
+  if(R.answerWait)R.answerWait.finish(v);else if(R.running)R.pending=v;else chatReply(v)};
+$('#ansIn').addEventListener('input',e=>{if(e.target.value&&R.answerWait){R.answerWait.activity();humNod()}});
+
+/* Export / Import */
+$('#expBtn').onclick=()=>{const data={app:'aria',v:1,set:{...S.set,apiKey:'',azureKey:''},customFeeds:S.customFeeds,logoImg:S.logoImg};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='aria-settings.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('#impBtn').onclick=()=>$('#impFile').click();
+$('#impFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const d=JSON.parse(await f.text());if(!d||typeof d!=='object'||!d.set||typeof d.set!=='object')throw 0;applyData(d,false);save();syncUI();applyI18n();toast(t('m_imported'))}catch{toast(t('m_importErr'))}};
+$('#resetBtn').onclick=()=>{if(!confirm(t('m_confirmReset')))return;localStorage.removeItem(KEY);S.set=JSON.parse(JSON.stringify(DEF));S.customFeeds=[];S.logoImg='';syncUI();applyI18n()};
+
+/* Kino-Modus */
+let cbTm;
+function toggleCinema(on){if(PIP.win)return;
+  const b=document.body;on=on===undefined?!b.classList.contains('cinema'):on;b.classList.toggle('cinema',on);
+  if(on){const p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p&&p.then)p.then(()=>R.cineFS=true).catch(()=>R.cineFS=false)}
+  else{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});R.cineFS=false}}
+$('#cinemaBtn').onclick=()=>toggleCinema();
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&R.cineFS&&document.body.classList.contains('cinema')){R.cineFS=false;document.body.classList.remove('cinema')}});
+document.addEventListener('mousemove',()=>{if(!document.body.classList.contains('cinema'))return;const c=$('#cbar');c.classList.add('show');clearTimeout(cbTm);cbTm=setTimeout(()=>c.classList.remove('show'),2500)});
+
+/* Tastenkürzel */
+document.addEventListener('keydown',e=>{
+  if(/^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName||''))||e.target.isContentEditable)return;
+  if(e.code==='Space'){e.preventDefault();togglePause()}
+  else if(e.code==='KeyM'&&S.set.miniOn){e.preventDefault();openMini()}
+  else if(/^Digit[1-4]$/.test(e.code)&&R.inter){e.preventDefault();interPick(+e.code.slice(5)-1)}
+  else if(e.code==='ArrowRight'){e.preventDefault();skipTopic()}
+  else if(e.code==='Escape'&&document.body.classList.contains('cinema'))toggleCinema(false)});
+
+/* Eigener Text */
+function addText(now){
+  const body=$('#tBody').value.trim();if(!body)return toast(t('m_textEmpty'));
+  let title=$('#tTitle').value.trim();
+  if(!title){const f=(splitSentences(body)[0]||body).replace(/\s+/g,' ');title=f.length>80?f.slice(0,77).replace(/\s+\S*$/,'')+'…':f}
+  const lang=detectLang(body+' '+title,S.set.lang);
+  R.topics.push({title,text:body,src:'text',feedName:'',lang,link:''});
+  const idx=R.topics.length-1;renderTopics();$('#tTitle').value='';$('#tBody').value='';toast(t('m_textAdded'),1800);
+  if(now)jumpTo(idx)}
+$('#textAdd').onclick=()=>addText(false);$('#textNow').onclick=()=>addText(true);
+
+/* HQ-Stimmen: Azure & Piper */
+const PIPER_LIB='https://cdn.jsdelivr.net/npm/@diffusionstudio/vits-web/+esm';
+const TTS={cache:new Map(),lib:null,ready:{}};
+const TTS_VOICES={
+ azure:{de:[['de-DE-KatjaNeural','Katja (w)'],['de-DE-AmalaNeural','Amala (w)'],['de-DE-SeraphinaMultilingualNeural','Seraphina (w)']],
+        tr:[['tr-TR-EmelNeural','Emel (w)'],['tr-TR-AhmetNeural','Ahmet (m)']],
+        en:[['en-US-JennyNeural','Jenny (w)'],['en-US-AriaNeural','Aria (w)'],['en-US-AvaMultilingualNeural','Ava (w)']]},
+ piper:{de:[['de_DE-kerstin-low','Kerstin (w, low)'],['de_DE-thorsten-medium','Thorsten (m)']],
+        tr:[['tr_TR-fettah-medium','Fettah (m)'],['tr_TR-dfki-medium','DFKI (m)'],['tr_TR-fahrettin-medium','Fahrettin (m)']],
+        en:[['en_US-hfc_female-medium','HFC Female (w)'],['en_US-amy-medium','Amy (w)'],['en_US-lessac-medium','Lessac (w)']]}};
+const TTS_CO={azure:{de:'de-DE-ConradNeural',tr:'tr-TR-AhmetNeural',en:'en-US-GuyNeural'},piper:{de:'de_DE-thorsten-medium',tr:'tr_TR-dfki-medium',en:'en_US-ryan-medium'}};
+const AZ_LOC={de:'de-DE',tr:'tr-TR',en:'en-US'};
+function ttsEngine(){return S.set.ttsOn?S.set.ttsEngine:'browser'}
+function ttsVoiceId(eng,lang,who){return who==='co'?TTS_CO[eng][lang]:(S.set.ttsVoice[eng]||{})[lang]}
+function fillTtsVoices(){const s=$('#ttsVoiceSel');if(!s)return;s.textContent='';
+  (TTS_VOICES[S.set.ttsEngine]||{})[S.set.lang].forEach(v=>s.appendChild(new Option(v[1],v[0])));s.value=ttsVoiceId(S.set.ttsEngine,S.set.lang)||''}
+function ttsUI(){const e=S.set.ttsEngine;$('#azBox').hidden=e!=='azure';$('#pipBox').hidden=e!=='piper';$('#ttsBtn').classList.toggle('on',!!S.set.ttsOn)}
+$('#ttsVoiceSel').onchange=e=>{S.set.ttsVoice[S.set.ttsEngine][S.set.lang]=e.target.value;save()};
+$('#ttsBtn').onclick=()=>{S.set.ttsOn=!S.set.ttsOn;save();syncUI();toastKeys.delete('tfazure');toastKeys.delete('tfpiper');
+  if(S.set.ttsOn&&S.set.ttsEngine==='azure'&&!S.set.azureKey.trim())toast(t('m_azNoKey'),4500)};
+const xmlEsc=s=>s.replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'}[c]));
+async function azureSynth(seg){
+  const key=S.set.azureKey.trim(),reg=(S.set.azureRegion||'westeurope').trim();
+  if(!key)throw new Error('Azure key missing');
+  const sg=n=>(n>=0?'+':'')+n+'%',rate=clamp(Math.round((seg.rate-1)*100),-50,100),pitch=clamp(Math.round((seg.pitch-1)*100),-50,50);
+  const ssml='<speak version="1.0" xml:lang="'+AZ_LOC[seg.lang]+'" xmlns="http://www.w3.org/2001/10/synthesis"><voice name="'+ttsVoiceId('azure',seg.lang,seg.who)+'"><prosody rate="'+sg(rate)+'" pitch="'+sg(pitch)+'">'+xmlEsc(seg.text)+'</prosody></voice></speak>';
+  const r=await fetch('https://'+reg+'.tts.speech.microsoft.com/cognitiveservices/v1',{method:'POST',headers:{'Ocp-Apim-Subscription-Key':key,'Content-Type':'application/ssml+xml','X-Microsoft-OutputFormat':'audio-24khz-48kbitrate-mono-mp3'},body:ssml});
+  if(!r.ok)throw new Error('Azure HTTP '+r.status);return r.blob()}
+async function piperLib(){
+  if(!TTS.lib)TTS.lib=import(PIPER_LIB).then(m=>(m.predict?m:m.default)).catch(e=>{TTS.lib=null;throw new Error('Piper library not loaded')});
+  return TTS.lib}
+async function piperSynth(seg){
+  const lib=await piperLib(),id=ttsVoiceId('piper',seg.lang,seg.who);
+  if(!TTS.ready[id])TTS.ready[id]=(async()=>{toast(t('m_piperDl'),30000);
+    await lib.download(id,p=>{if(p&&p.total)toast(t('m_piperDl')+' '+Math.round(p.loaded*100/p.total)+' %',30000)});toast(t('m_piperOk'),1500)})().catch(e=>{delete TTS.ready[id];throw e});
+  await TTS.ready[id];return lib.predict({text:seg.text,voiceId:id})}
+function synthKey(seg,eng){return[eng,ttsVoiceId(eng,seg.lang,seg.who),seg.rate.toFixed(2),seg.pitch.toFixed(2),seg.text].join('|')}
+function synth(seg,eng){
+  const k=synthKey(seg,eng);let p=TTS.cache.get(k);
+  if(!p){p=(eng==='azure'?azureSynth(seg):piperSynth(seg)).then(b=>URL.createObjectURL(b));p.catch(()=>TTS.cache.delete(k));TTS.cache.set(k,p);
+    if(TTS.cache.size>40){const f=TTS.cache.keys().next().value,old=TTS.cache.get(f);TTS.cache.delete(f);old.then(u=>URL.revokeObjectURL(u),()=>{})}}
+  return p}
+function prefetch(seg){const e=ttsEngine();if(e!=='browser')synth(seg,e).catch(()=>{})}
+async function utterAudio(ctx,seg,eng){
+  const url=await guard(ctx,synth(seg,eng));
+  return new Promise((resolve,reject)=>{
+    if(ctx.abort)return reject(ctx.abort);
+    const au=new Audio(url);let fin=false,wd=null;
+    au.playbackRate=eng==='piper'?clamp(seg.rate,.5,1.8):1;au.preservesPitch=true;
+    const end=()=>{fin=true;clearTimeout(wd);ctx.aborts.delete(ab);R.interrupt=null;try{au.pause()}catch{}setSpeakingState(false)};
+    const done=v=>{if(fin)return;end();resolve(v)};
+    const ab=e=>{if(fin)return;end();reject(e)};
+    const fail=m=>{if(fin)return;end();reject(new Error(m))};
+    ctx.aborts.add(ab);R.interrupt=()=>done('interrupted');
+    au.onplaying=()=>{if(A.speaking||fin)return;const d=au.duration/au.playbackRate;
+      setSpeakingState(true,seg.text,isFinite(d)&&d>.2?seg.text.length/d:14);wd=setTimeout(()=>done('done'),(isFinite(d)?d*1500:30000)+4000)};
+    au.onended=()=>done('done');au.onerror=()=>fail('audio playback');
+    au.play().catch(e=>fail(e&&e.name||'play blocked'))})}
+async function utter(ctx,seg){
+  const eng=ttsEngine();
+  if(eng!=='browser'){
+    try{return await utterAudio(ctx,seg,eng)}
+    catch(e){if(e===CANCEL||e===SKIP||ctx.abort)throw e;
+      const k='tf'+eng;if(!toastKeys.has(k)){toastKeys.add(k);toast(t('m_ttsFail')+' '+(e&&e.message||e),7000)}}}
+  return utterBrowser(ctx,seg)}
+
+/* Avatar-Anpassung, Co-Host, SFX, Eilmeldungen, Feed-Tests */
+const HAIR={brown:['#4e2d1b','#55311e','#6b3f26','#7a4a2d','#44261a'],black:['#1d1614','#241a17','#3a2c28','#4a3a34','#15100e'],blonde:['#b88a3e','#c79a4b','#d9b56a','#e8c987','#8f6a2a'],red:['#8a3418','#9a3d1c','#b5532d','#c9663a','#6e2812'],violet:['#5b2a86','#6a3399','#8452b3','#9a6ac6','#44206a']};
+const PHONES={violet:{cup:'#3b3e50',cin:'#2a2c3b',rim:'#575c78',band:'#363a4f',band2:'#4d5273',led:'#a855f7',led2:'#c084fc'},white:{cup:'#e6e8f2',cin:'#c9cde0',rim:'#ffffff',band:'#cfd3e6',band2:'#f4f5fb',led:'#22e5ff',led2:'#7df0ff'},pink:{cup:'#25232b',cin:'#16151b',rim:'#4a4655',band:'#1f1d25',band2:'#3a3746',led:'#ff2bd6',led2:'#ff7ae6'},green:{cup:'#33403a',cin:'#232d28',rim:'#55685f',band:'#2f3b35',band2:'#4b5f55',led:'#22e58a',led2:'#7dffc0'},orange:{cup:'#403a33',cin:'#2d2823',rim:'#685c55',band:'#3b352f',band2:'#5f5549',led:'#ff8a22',led2:'#ffb36b'}};
+const OUTF={dark:['#1c1f38','#a855f7'],violet:['#4a2a8a','#c084fc'],bordeaux:['#6b1d34','#ff7a9a'],white:['#e9ebf5','#a855f7'],emerald:['#0f5a46','#7dffc0']};
+const CO_SVG=`<g id="co" style="display:none" transform="translate(500 140) scale(.8)">
+ <path d="M40 440 C48 345 120 312 200 312 C280 312 352 345 360 440Z" fill="#2b3a67"/>
+ <path d="M150 330 Q200 372 250 330" stroke="#22e5ff" stroke-width="2" fill="none" opacity=".5"/>
+ <path d="M172 250 L172 318 Q200 340 228 318 L228 250Z" fill="#d6a47e"/>
+ <g id="coHead">
+  <ellipse cx="124" cy="196" rx="9" ry="16" fill="#e0b08c"/><ellipse cx="276" cy="196" rx="9" ry="16" fill="#e0b08c"/>
+  <path d="M124 186 C124 110 160 86 200 86 C240 86 276 110 276 186 C276 250 244 292 200 292 C156 292 124 250 124 186Z" fill="#e8bb97"/>
+  <path d="M124 176 C118 96 164 70 204 70 C250 70 286 100 276 176 C270 138 244 116 204 114 C164 116 132 138 124 176Z" fill="#2a1d16"/>
+  <g id="coEyes"><ellipse cx="168" cy="190" rx="12" ry="7" fill="#fff"/><ellipse cx="232" cy="190" rx="12" ry="7" fill="#fff"/><circle cx="168" cy="190" r="5" fill="#2b1b12"/><circle cx="232" cy="190" r="5" fill="#2b1b12"/><circle cx="170" cy="188" r="1.6" fill="#fff"/><circle cx="234" cy="188" r="1.6" fill="#fff"/></g>
+  <path d="M152 170 Q168 162 184 168 M216 168 Q232 162 248 170" stroke="#2a1d16" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M200 200 Q195 224 204 228" stroke="#c18e68" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path id="coMouth" d="" fill="#6e2030" stroke="#c4566c" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M124 170 C116 40 284 40 276 170" stroke="#2f3346" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <ellipse cx="120" cy="196" rx="17" ry="30" fill="#343850"/><ellipse cx="120" cy="196" rx="11" ry="22" fill="none" stroke="#22e5ff" stroke-width="3.5" filter="url(#glow)"/>
+  <ellipse cx="280" cy="196" rx="17" ry="30" fill="#343850"/><ellipse cx="280" cy="196" rx="11" ry="22" fill="none" stroke="#22e5ff" stroke-width="3.5" filter="url(#glow)"/>
+ </g>
+ <text id="coName" x="200" y="400" text-anchor="middle" font-size="28" font-weight="800" fill="#fff" opacity=".85"></text>
+</g>`;
+const CO={el:null,mouth:null,eyes:null,head:null};
+(function initAvatarExtras(){
+  const svg=$('#svg');
+  $('#svg defs').insertAdjacentHTML('beforeend','<clipPath id="bobClip"><rect x="0" y="0" width="400" height="345"/></clipPath><clipPath id="ponyClip"><rect x="0" y="0" width="400" height="240"/></clipPath>');
+  $('#hairBack').insertAdjacentHTML('beforebegin','<path id="pony" style="display:none" d="M262 118 C345 126 378 250 352 385 C344 430 314 436 320 384 C326 306 304 236 250 196Z" fill="#4e2d1b"/>');
+  const q=(sel,role)=>$$(sel).forEach(e=>e.dataset.r=role);
+  q('#svg [fill="#4e2d1b"]','h1');q('#svg [fill="#55311e"]','h2');q('#svg [stroke="#6b3f26"]','hs1');q('#svg [stroke="#7a4a2d"]','hs2');q('#svg [stroke="#44261a"]','br');
+  q('#svg [fill="#3b3e50"]','cup');q('#svg [fill="#2a2c3b"]','cin');q('#svg [stroke="#575c78"]','rim');q('#svg [stroke="#363a4f"]','band');q('#svg [stroke="#4d5273"]','band2');q('#svg [fill="#c084fc"]','led2');
+  q('#ledL, #ledR','led');q('#body path:first-child','out');q('#body path:nth-child(2)','neck');
+  $$('#headG path').forEach(e=>{if(/^M116 232|^M284 232|^M112 270|^M288 270/.test(e.getAttribute('d')||''))e.dataset.lock='1'});
+  svg.insertAdjacentHTML('beforeend',CO_SVG);
+  CO.el=$('#co');CO.mouth=$('#coMouth');CO.eyes=$('#coEyes');CO.head=$('#coHead');
+})();
+function applyAvatar(){
+  const on=S.set.avOn,h=HAIR[on?S.set.avHair:'brown']||HAIR.brown,p=PHONES[on?S.set.avPhones:'violet']||PHONES.violet,o=OUTF[on?S.set.avOutfit:'dark']||OUTF.dark,st=on?S.set.avStyle:'long';
+  const set=(r,a,v)=>$$('#svg [data-r="'+r+'"]').forEach(e=>e.setAttribute(a,v));
+  set('h1','fill',h[0]);set('h2','fill',h[1]);set('hs1','stroke',h[2]);set('hs2','stroke',h[3]);set('br','stroke',h[4]);
+  set('cup','fill',p.cup);set('cin','fill',p.cin);set('rim','stroke',p.rim);set('band','stroke',p.band);set('band2','stroke',p.band2);set('led','stroke',p.led);set('led2','fill',p.led2);
+  set('out','fill',o[0]);set('neck','stroke',o[1]);
+  const clip=st==='bob'?'url(#bobClip)':st==='pony'?'url(#ponyClip)':'',hb=$('#hairBack');
+  if(clip)hb.setAttribute('clip-path',clip);else hb.removeAttribute('clip-path');
+  $$('#svg [data-lock]').forEach(e=>{e.style.display=st==='pony'?'none':'';if(st==='bob')e.setAttribute('clip-path','url(#bobClip)');else e.removeAttribute('clip-path')});
+  $('#pony').style.display=st==='pony'?'':'none'}
+function applyCoHost(){
+  const on=!!S.set.coOn;CO.el.style.display=on?'':'none';$('#av').setAttribute('transform','translate('+(on?95:200)+' 0)');
+  [...W.c,...W.m].forEach(c=>c.setAttribute('cx',on?295:400));$('#coName').textContent=S.set.coName||'Deniz'}
+function applyMini(){const b=$('#pipBtn');if(b)b.hidden=!S.set.miniOn;if(!S.set.miniOn&&(PIP.win||VP.on))closeMini();pipDiag()}
+function applyFeatures(){applyAvatar();applyCoHost();updateBreaking();updateScore();applyMini();updateEpInfo();bgSync()}
+$$('[data-tog]').forEach(b=>b.onclick=()=>{const k=b.dataset.tog;S.set[k]=!S.set[k];save();syncUI();
+  if(k==='brkOn'){BRK.sig='';loadBreaking(true)}if(k==='sfxOn'&&S.set.sfxOn)playSfx('ding')});
+
+/* Geräusche (synthetisiert, keine Dateien) */
+const SFX={ctx:null,out:null};
+function sfxCtx(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+  if(!SFX.ctx){SFX.ctx=new AC();SFX.out=SFX.ctx.createGain();SFX.out.connect(SFX.ctx.destination)}
+  if(SFX.ctx.state==='suspended')SFX.ctx.resume().catch(()=>{});SFX.out.gain.value=S.set.sfxVol;return SFX.ctx}
+function sfxTone(c,f,t0,dur,type,g,dest){const o=c.createOscillator(),e=c.createGain();o.type=type;o.frequency.value=f;e.gain.setValueAtTime(.0001,t0);e.gain.exponentialRampToValueAtTime(g,t0+.015);e.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(e);e.connect(dest);o.start(t0);o.stop(t0+dur+.05)}
+function sfxNoise(c,sec){const b=c.createBuffer(1,c.sampleRate*sec,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=c.createBufferSource();s.buffer=b;return s}
+const SFXS={
+ ding:(c,o)=>{const t=c.currentTime;sfxTone(c,880,t,.5,'sine',.3,o);sfxTone(c,1318.5,t+.09,.6,'sine',.25,o);return .8},
+ jingle:(c,o)=>{const t=c.currentTime;[523.25,659.25,783.99,1046.5,783.99,1318.5].forEach((f,i)=>sfxTone(c,f,t+i*.13,.4,'triangle',.22,o));sfxTone(c,261.63,t,1.2,'sine',.2,o);sfxTone(c,392,t+.4,1,'sine',.12,o);return 1.5},
+ gong:(c,o)=>{const t=c.currentTime;[[110,1],[164.8,.6],[221,.5],[277,.35],[331,.3],[443,.2]].forEach((x,i)=>sfxTone(c,x[0],t,3.4-i*.35,'sine',.28*x[1],o));return 3.2},
+ applause:(c,o)=>{const t=c.currentTime,n=sfxNoise(c,3),bp=c.createBiquadFilter(),g=c.createGain();bp.type='bandpass';bp.frequency.value=2200;bp.Q.value=.5;
+   g.gain.setValueAtTime(.0001,t);for(let x=0;x<2.5;x+=.05){const env=Math.min(1,x/.3)*(x>1.8?(2.5-x)/.7:1);g.gain.linearRampToValueAtTime(Math.max(.0001,(.15+Math.random()*.55)*env*.6),t+x)}g.gain.linearRampToValueAtTime(.0001,t+2.6);
+   n.connect(bp);bp.connect(g);g.connect(o);n.start(t);n.stop(t+3);return 2.6},
+ breaking:(c,o)=>{const t=c.currentTime;for(let i=0;i<4;i++)sfxTone(c,i%2?740:988,t+i*.18,.16,'square',.12,o);sfxTone(c,110,t+.8,2.4,'sine',.3,o);sfxTone(c,164.8,t+.8,2,'sine',.2,o);return 2.2}};
+function playSfx(n){if(!S.set.sfxOn)return 0;try{const c=sfxCtx();if(!c)return 0;return SFXS[n](c,SFX.out)}catch{return 0}}
+$$('[data-sfx]').forEach(b=>b.onclick=()=>{if(!S.set.sfxOn)return toast(t('m_sfxOff'));playSfx(b.dataset.sfx)});
+
+/* Eilmeldungs-Modus */
+const BRK={items:[],at:0,loading:null,sig:''};
+function brkFeed(){const a=allFeeds().filter(f=>!f.demo);return a.find(f=>f.id===S.set.brkFeedId)||a.find(f=>f.l===S.set.lang&&f.c==='general')||a[0]}
+function fillBrkFeeds(){const s=$('#brkFeedSel');if(!s)return;s.textContent='';const cur=brkFeed();
+  allFeeds().filter(f=>!f.demo).forEach(f=>s.appendChild(new Option('['+f.l.toUpperCase()+'] '+f.n,f.id)));s.value=cur?cur.id:''}
+$('#brkFeedSel').onchange=e=>{S.set.brkFeedId=e.target.value;save();BRK.sig='';loadBreaking(true)};
+async function loadBreaking(force){
+  if(!S.set.brkOn)return;if(!force&&BRK.items.length&&Date.now()-BRK.at<600000)return;if(BRK.loading)return BRK.loading;
+  const f=brkFeed();if(!f)return;
+  BRK.loading=(async()=>{try{const it=await fetchFeed(f.u,6000);BRK.items=it.slice(0,12).map(i=>({title:i.title,lang:f.l}))}
+    catch{BRK.items=DEMO[f.l].map(d=>({title:d.title,lang:f.l}))}
+    BRK.at=Date.now();BRK.loading=null;BRK.sig='';updateBreaking()})();return BRK.loading}
+function updateBreaking(){
+  const on=!!S.set.brkOn;$('#brkTop').hidden=!on;$('#stage').classList.toggle('brk',on);if(!on)return;
+  $('#brkLbl').textContent=t('brkLabel');
+  const sig=BRK.items.map(i=>i.title).join('|');if(sig===BRK.sig)return;BRK.sig=sig;
+  const tx=$('#brkText'),tk=$('#brkTick');tx.textContent=BRK.items.length?BRK.items.map(i=>i.title).join('   •   '):'…';
+  tk.classList.remove('scroll');requestAnimationFrame(()=>{tk.style.setProperty('--d',Math.max(20,tx.scrollWidth/70)+'s');tk.classList.add('scroll')})}
+async function runBreak(ctx){
+  while(R.brk.length){const b=R.brk.shift();
+    try{$('#brkBanLbl').textContent=t('brkLabel');$('#brkBanTx').textContent=b.text;$('#brkBan').hidden=false;
+      const dg=playSfx('breaking');if(dg)await sleep(ctx,Math.min(1600,dg*600));
+      let txt=b.text;
+      if(b.lang&&b.lang!==S.set.lang&&S.set.autoTrans){try{txt=await translateText(ctx,b.text,b.lang,S.set.lang)}catch(e){if(e===CANCEL||e===SKIP||ctx.abort)throw e}}
+      await say(ctx,pick(PH[S.set.lang].brkIntro)+' '+txt,{expr:'surprised',noBreak:true})}
+    finally{$('#brkBan').hidden=true}}}
+$('#brkNow').onclick=async()=>{
+  if(!S.set.brkOn)return toast(t('m_brkOff'));const i=$('#brkIn'),v=i.value.trim();if(!v)return;i.value='';
+  R.brk.push({text:v,lang:S.set.lang});
+  if(R.running){toast(t('m_brkQueued'),1800);return}
+  const ctx=newCtx();R.running=true;updateTransport();
+  try{await runBreak(ctx)}catch(e){if(e!==CANCEL&&e!==SKIP)console.error(e)}
+  finally{if(R.ctx===ctx){R.running=false;updateTransport()}}};
+
+/* Feed-Tests */
+const FS={};
+function feedMark(id){const s=FS[id];return s?(s.ok?'✓ ':'✗ '):''}
+async function testFeed(f){
+  if(f.demo)return{ok:true,n:DEMO[f.l].length,ms:0};
+  const t0=performance.now();
+  try{const it=await fetchFeed(f.u,5000);return{ok:true,n:it.length,ms:Math.round(performance.now()-t0)}}
+  catch{return{ok:false,n:0,ms:Math.round(performance.now()-t0)}}}
+function renderTests(list){
+  const ul=$('#testList');ul.textContent='';
+  list.forEach(f=>{const s=FS[f.id],li=document.createElement('li'),sp=document.createElement('span');
+    sp.textContent=!s?'… '+f.n+' ('+t('ft_testing')+')':(s.ok?'✓ ':'✗ ')+f.n+' · '+(s.ok?s.n+' '+t('ft_items')+' · '+s.ms+' ms':t('ft_fail'));li.appendChild(sp);
+    if(s&&!s.ok){const alt=allFeeds().find(x=>x.id!==f.id&&!x.demo&&x.l===f.l&&x.c===f.c&&FS[x.id]&&FS[x.id].ok);
+      if(alt){const b=document.createElement('button');b.textContent=t('ft_alt')+': '+alt.n;b.onclick=e=>{e.stopPropagation();S.set.feedId=alt.id;S.set.cat='all';save();renderFeedSelectors()};li.appendChild(b)}}
+    li.onclick=()=>{S.set.feedId=f.id;save();renderFeedSelectors()};ul.appendChild(li)})}
+async function runTests(list){
+  list=list.slice();list.forEach(f=>delete FS[f.id]);renderTests(list);let i=0;
+  const worker=async()=>{while(i<list.length){const f=list[i++];FS[f.id]=await testFeed(f);renderTests(list);renderFeedSelectors()}};
+  await Promise.all([worker(),worker(),worker()]);renderTests(list)}
+$('#feedTest').onclick=()=>runTests([currentFeed()]);
+$('#feedTestAll').onclick=()=>runTests(allFeeds().filter(f=>!f.demo&&(S.set.cat==='all'||f.c===S.set.cat)));
+
+/* Umfragen & Quiz-Overlay */
+function showInter(kind,q,opts,votes){
+  R.inter={kind,opts,votes};$('#inter').hidden=false;
+  $('#interTag').textContent=kind==='poll'?t('pollTag'):t('quizTag');$('#interQ').textContent=q;
+  const box=$('#interOpts');box.textContent='';
+  opts.forEach((o,i)=>{const b=document.createElement('button');b.className='opt';const bar=document.createElement('i'),lb=document.createElement('span'),ct=document.createElement('b');
+    lb.textContent=(i+1)+'  '+o;b.append(bar,lb,ct);b.onclick=()=>interPick(i);box.appendChild(b)});
+  updateInter()}
+function updateInter(){const I=R.inter;if(!I||!I.votes)return;const tot=I.votes.reduce((a,b)=>a+b,0);
+  $$('#interOpts .opt').forEach((b,i)=>{b.querySelector('b').textContent=I.votes[i]+(tot?' · '+Math.round(100*I.votes[i]/tot)+' %':'');b.querySelector('i').style.width=(tot?100*I.votes[i]/tot:0)+'%'})}
+function hideInter(){R.inter=null;$('#inter').hidden=true}
+function interPick(i){const I=R.inter;if(!I||i<0||i>=I.opts.length)return;
+  if(I.kind==='poll'){I.votes[i]++;updateInter()}
+  else{const txt=I.opts[i];if(R.answerWait)R.answerWait.finish(txt);else if(R.running)R.pending=txt}}
+async function makePoll(ctx,tp,lang){
+  if(S.set.apiKey){try{const raw=await gen(ctx,'poll',{t:tp,lang});const j=JSON.parse(raw.match(/\{[\s\S]*\}/)[0]);
+    const o=(j.o||j.options||[]).map(x=>String(x).trim()).filter(Boolean).slice(0,4);if(j.q&&o.length>=2)return{q:String(j.q).trim(),o}}
+    catch(e){if(e===CANCEL||e===SKIP||ctx.abort)throw e}}
+  const s=pick(PH[lang].poll.sets);return{q:s.q,o:s.o.slice()}}
+function pollWait(ctx,sec){return new Promise((res,rej)=>{
+  if(ctx.abort)return rej(ctx.abort);let rem=sec,tm;
+  const cleanup=()=>{WT.c(tm);ctx.aborts.delete(ab);hideCD()};const ab=e=>{cleanup();rej(e)};ctx.aborts.add(ab);
+  cdUpdate(rem,sec,t('pollVote'));tm=WT.i(()=>{if(R.paused)return;rem-=.1;cdUpdate(rem,sec,t('pollVote'));if(rem<=0){cleanup();res()}},100)})}
+function pollResultText(poll,votes,lang){const L=PH[lang].poll,tot=votes.reduce((a,b)=>a+b,0);if(!tot)return pick(L.none);
+  const mx=Math.max(...votes),top=poll.o.filter((_,i)=>votes[i]===mx),pc=Math.round(100*mx/tot);
+  if(top.length>1)return pick(L.tie).replace('{o}',top.join(', '));
+  return pick(L.win).replace('{o}',top[0]).replace('{p}',pc)+' '+L.thanks}
+async function runPoll(ctx,poll){
+  const lang=S.set.lang,votes=poll.o.map(()=>0);
+  try{showInter('poll',poll.q,poll.o,votes);
+    await say(ctx,pick(PH[lang].poll.intro)+' '+poll.q+' '+poll.o.join(', ')+'.',{expr:'friendly',noBreak:true});
+    await pollWait(ctx,+S.set.pollSec||15);
+    updateInter();await say(ctx,pollResultText(poll,votes,lang),{expr:'wink',noBreak:true});await sleep(ctx,1500)}
+  finally{hideInter()}}
+async function runPollQueue(ctx){while(R.polls.length)await runPoll(ctx,R.polls.shift())}
+$('#pollStart').onclick=async()=>{
+  if(!S.set.pollOn)return toast(t('m_pollOff'));
+  const q=$('#pollQ').value.trim(),o=$('#pollOpts').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,4);
+  if(!q||o.length<2)return toast(t('m_pollBad'));
+  R.polls.push({q,o});if(R.running){toast(t('m_pollQueued'),1800);return}
+  const ctx=newCtx();R.running=true;updateTransport();
+  try{await runPollQueue(ctx)}catch(e){if(e!==CANCEL&&e!==SKIP)console.error(e)}
+  finally{if(R.ctx===ctx){R.running=false;updateTransport()}}};
+
+/* Mini-Fenster (schwebendes Fenster) */
+async function openMini(){
+  if(PIP.win||VP.on)return closeMini();
+  if(!S.set.miniOn)return;
+  const errs=[];
+  if('documentPictureInPicture' in window){
+    try{const w=await documentPictureInPicture.requestWindow({width:480,height:310});if(mountMini(w))return}
+    catch(e){errs.push('Fenster-PiP: '+((e&&e.name)||e))}}
+  if(document.pictureInPictureEnabled&&HTMLCanvasElement.prototype.captureStream){
+    try{await openVideoPip();return}
+    catch(e){errs.push('Video-PiP: '+((e&&e.name)||e)+(e&&e.message?' ('+e.message+')':''))}}
+  try{const w=window.open('','aria-mini','popup=yes,width=500,height=360');if(w&&mountMini(w))return;errs.push('Pop-up blockiert')}
+  catch(e){errs.push('Pop-up: '+((e&&e.name)||e))}
+  PIPERR=errs.join(' | ');pipDiag();toast(t('m_pipFail')+' '+PIPERR,9000)}
+function mountMini(win){
+  const doc=win.document,stage=$('#stage');doc.title='Aria';
+  $$('style').forEach(s=>doc.head.appendChild(s.cloneNode(true)));
+  const st=doc.createElement('style');
+  st.textContent='html,body{margin:0;height:100%;overflow:hidden;background:#0b0d17}.stage{width:min(100vw,calc((100vh - 40px)*16/9));height:auto;border-radius:0;border:0;margin:0 auto}.pipbar{position:fixed;left:0;right:0;bottom:0;height:40px;display:flex;gap:6px;align-items:center;padding:0 8px;background:#0d1024;border-top:1px solid #272c52}.pipbar input{flex:1;min-width:0}';
+  doc.head.appendChild(st);
+  const ph=document.createElement('div');ph.id='miniPH';ph.style.cssText='padding:48px 16px;text-align:center;border:1px dashed var(--ln);border-radius:16px;color:var(--mu)';
+  const pt=document.createElement('p'),pb=document.createElement('button');pt.textContent=t('pipPH');pb.textContent=t('pipBack');pb.onclick=closeMini;ph.append(pt,pb);
+  stage.parentNode.insertBefore(ph,stage);doc.body.appendChild(stage);
+  const bar=doc.createElement('div');bar.className='pipbar';
+  const mk=(txt,fn,id)=>{const b=doc.createElement('button');b.textContent=txt;b.onclick=fn;if(id)b.id=id;return b};
+  const inp=doc.createElement('input');inp.type='text';inp.id='pipIn';inp.placeholder=t('pip_ph');
+  inp.onkeydown=e=>{if(e.key==='Enter'){const v=inp.value.trim();if(!v)return;inp.value='';if(R.answerWait)R.answerWait.finish(v);else if(R.running)R.pending=v;else chatReply(v)}};
+  bar.append(mk(R.paused?t('resume'):t('pause'),togglePause,'pipPause'),mk(t('next'),skipTopic),inp,mk('⤢',closeMini));
+  doc.body.appendChild(bar);
+  doc.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
+    if(e.code==='Space'){e.preventDefault();togglePause()}else if(e.code==='ArrowRight'){e.preventDefault();skipTopic()}else if(/^Digit[1-4]$/.test(e.code)&&R.inter)interPick(+e.code.slice(5)-1)});
+  win.addEventListener('pagehide',restoreMini);window.addEventListener('pagehide',()=>{try{win.close()}catch{}});
+  PIP.win=win;startLoop();$('#pipBtn').classList.add('on');PIPERR='';pipDiag();return true}
+function restoreMini(){
+  const win=PIP.win;if(!win)return;let stage=null;try{stage=win.document.getElementById('stage')}catch{}
+  PIP.win=null;const ph=document.getElementById('miniPH');
+  if(ph&&stage)ph.replaceWith(stage);else if(ph)ph.remove();
+  $('#pipBtn').classList.remove('on');startLoop()}
+function closeMini(){if(VP.on)return closeVideoPip();const w=PIP.win;restoreMini();try{w&&w.close()}catch{}}
+$('#pipBtn').onclick=openMini;
+
+/* Podcast: Feeds besprechen + Folgen-Ablauf & Export */
+function topicSrc(raw){return raw.src==='rss'&&raw.audio&&S.set.podOn&&S.set.podFeedOn?'podcast':raw.src}
+function playMedia(ctx,url,sec,start){return new Promise((resolve,reject)=>{
+  if(ctx.abort)return reject(ctx.abort);
+  const au=new Audio();au.preload='auto';au.src=url;let played=0,fin=false,tm=null,lastT=performance.now();const t0=lastT;
+  const cleanup=()=>{fin=true;WT.c(tm);ctx.aborts.delete(ab);try{au.pause();au.removeAttribute('src');au.load()}catch{}A.media=false;updateBadge()};
+  const ab=e=>{if(fin)return;cleanup();reject(e)};ctx.aborts.add(ab);
+  const done=()=>{if(fin)return;cleanup();resolve()},fail=m=>{if(fin)return;cleanup();reject(new Error(m))};
+  au.onerror=()=>fail('audio');au.onended=done;
+  au.onloadedmetadata=()=>{if(start&&isFinite(au.duration)&&start<au.duration-5)au.currentTime=start};
+  au.onplaying=()=>{A.media=true;updateBadge()};
+  au.play().catch(e=>fail((e&&e.name)||'play'));
+  tm=WT.i(()=>{if(fin)return;const n=performance.now(),dt=(n-lastT)/1000;lastT=n;
+    if(R.paused){if(!au.paused)au.pause();return}
+    if(au.paused&&!au.ended)au.play().catch(()=>{});else if(!au.paused)played+=dt;
+    if(played>=sec)done();else if(!A.media&&n-t0>20000)fail('timeout')},250)})}
+async function playClip(ctx,tp){
+  const L=PH[S.set.lang].pod,sec=+S.set.podSnippet||45,start=+S.set.podStart||0;
+  await say(ctx,pick(L.listen),{noBreak:true});
+  const me=epLog('media','▶ '+tp.title+' ('+sec+' s)');setCaption('▶ '+tp.title);
+  try{await playMedia(ctx,tp.audio,sec,start);if(me)me.e=epNow()}
+  catch(e){setCaption('');if(e===CANCEL||e===SKIP||ctx.abort)throw e;await say(ctx,pick(L.fail),{noBreak:true});return}
+  setCaption('');await say(ctx,pick(L.after),{noBreak:true})}
+
+const EP={t0:0,t1:0,log:[],chapters:[]};
+function epActive(){return !!(S.set.podOn&&S.set.podEp)}
+function epNow(){return EP.t0?(performance.now()-EP.t0)/1000:0}
+function epStart(){EP.t0=performance.now();EP.t1=0;EP.log=[];EP.chapters=[{t:0,title:PH[S.set.lang].pod.introCh,link:'',src:''}];updateEpInfo()}
+function epLog(who,text,s,e){if(!epActive()||!text)return;if(!EP.t0){if(!R.running)return;epStart()}
+  const n=epNow(),en={who,text:String(text),s:s===undefined?n:s,e:e===undefined?n:e};EP.log.push(en);updateEpInfo();return en}
+function epChapter(raw){if(!epActive()||!EP.t0||!raw)return;EP.chapters.push({t:epNow(),title:raw.title,link:raw.link||'',src:raw.feedName||''});updateEpInfo()}
+function epText(kind){const L=PH[S.set.lang].pod,show=S.set.podShow||'Aria Talk',n=+S.set.podNum||1,title=(S.set.podTitle||'').trim();
+  const tpls=kind==='intro'?(title?L.intro:L.intro2):L.outro;return pick(tpls).replace(/\{show\}/g,show).replace(/\{n\}/g,n).replace(/\{title\}/g,title)}
+async function epOutro(ctx){if(!epActive()||!EP.t0)return;EP.chapters.push({t:epNow(),title:PH[S.set.lang].pod.outroCh,link:'',src:''});
+  await say(ctx,epText('outro'),{expr:'wink',noBreak:true});EP.t1=epNow();updateEpInfo()}
+const pad2=n=>String(n).padStart(2,'0');
+function tcode(sec,srt){sec=Math.max(0,sec);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=Math.floor(sec%60),ms=Math.round((sec-Math.floor(sec))*1000);
+  return srt?pad2(h)+':'+pad2(m)+':'+pad2(s)+','+String(Math.min(999,ms)).padStart(3,'0'):(h?pad2(h)+':':'')+pad2(m)+':'+pad2(s)}
+function epWho(w){return w==='aria'?'Aria':w==='co'?(S.set.coName||'Deniz'):w==='user'?t('epUser'):'♪'}
+function updateEpInfo(){const e=$('#epInfo');if(!e)return;const d=EP.log.length?tcode(Math.max(EP.t1||0,...EP.log.map(x=>x.e))):'00:00';
+  e.textContent=t('ep_info').replace('{l}',EP.log.length).replace('{c}',EP.chapters.length).replace('{d}',d)}
+function epMarkdown(){
+  const show=S.set.podShow||'Aria Talk',n=+S.set.podNum||1,title=(S.set.podTitle||'').trim(),date=new Date().toLocaleDateString(LANGS[S.set.lang].bcp,{year:'numeric',month:'long',day:'numeric'});
+  const L=[];L.push('# '+show+' – '+t('ep_ep')+' '+n+(title?': '+title:''),'',
+    '*'+t('ep_aired')+' '+date+' · '+t('ep_host')+': Aria'+(S.set.coOn?' · '+t('ep_cohost')+': '+(S.set.coName||'Deniz'):'')+'*','','## '+t('ep_chapters'),'');
+  EP.chapters.forEach(c=>L.push('- `'+tcode(c.t)+'` '+c.title+(c.src?' ('+c.src+')':'')));
+  const src=EP.chapters.filter(c=>c.link);if(src.length){L.push('','## '+t('ep_sources'),'');src.forEach(c=>L.push('- ['+c.title.replace(/[\[\]]/g,'')+']('+c.link+')'+(c.src?' – '+c.src:'')))}
+  if(S.set.scoreOn&&S.set.score.total>0)L.push('','## '+t('ep_score'),'',S.set.score.pts+' '+t('pts')+' · '+S.set.score.right+'/'+S.set.score.total);
+  L.push('','## '+t('ep_transcript'),'');EP.log.forEach(x=>L.push('**'+tcode(x.s)+' '+epWho(x.who)+':** '+x.text,''));return L.join('\n')}
+function epTranscript(){return EP.log.map(x=>'['+tcode(x.s)+'] '+epWho(x.who)+': '+x.text).join('\n')}
+function epSrtText(){let prev=0;return EP.log.map((x,i)=>{let s=Math.max(x.s,prev),e=Math.max(x.e,s+(x.who==='user'?Math.max(2,x.text.length/15):1.5));prev=e;
+  return(i+1)+'\n'+tcode(s,true)+' --> '+tcode(e,true)+'\n'+epWho(x.who)+': '+x.text+'\n'}).join('\n')}
+function dlText(name,text,mime){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:mime+';charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+function epFile(ext){const slug=(S.set.podShow||'aria').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'aria';return slug+'-'+(+S.set.podNum||1)+'.'+ext}
+function epExport(kind){if(!EP.log.length)return toast(t('m_epEmpty'));
+  if(kind==='md')dlText(epFile('md'),epMarkdown(),'text/markdown');else if(kind==='txt')dlText(epFile('txt'),epTranscript(),'text/plain');else dlText(epFile('srt'),epSrtText(),'application/x-subrip')}
+$('#epMd').onclick=()=>epExport('md');$('#epTxt').onclick=()=>epExport('txt');$('#epSrt').onclick=()=>epExport('srt');
+$('#epReset').onclick=()=>{EP.t0=0;EP.t1=0;EP.log=[];EP.chapters=[];updateEpInfo()};
+
+/* Hintergrund-Betrieb */
+const BG={ac:null,release:null,au:null,art:'',topic:'',title0:'',lock:false,audio:false};
+function bgWav(){const sr=8000,n=sr*10,b=new Uint8Array(44+n*2),dv=new DataView(b.buffer),w=(o,s)=>{for(let i=0;i<s.length;i++)b[o+i]=s.charCodeAt(i)};
+  w(0,'RIFF');dv.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,sr,true);dv.setUint32(28,sr*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);w(36,'data');dv.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++)dv.setInt16(44+i*2,Math.round((Math.random()*2-1)*3),true);
+  return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+function bgArt(){if(BG.art)return BG.art;
+  try{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,256,256);g.addColorStop(0,'#a855f7');g.addColorStop(1,'#ff2bd6');
+    x.fillStyle='#0b0d17';x.fillRect(0,0,256,256);x.fillStyle=g;x.beginPath();x.arc(128,128,100,0,7);x.fill();x.fillStyle='#fff';x.font='bold 120px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText('A',128,136);BG.art=c.toDataURL('image/png')}catch{BG.art=''}
+  return BG.art}
+function bgMeta(title){BG.topic=title||'';
+  if(document.hidden&&BG.title0)document.title='🎙 '+(BG.topic||'Aria');
+  if(!S.set.bgOn||!R.running||!('mediaSession' in navigator)||typeof MediaMetadata==='undefined')return;
+  try{const a=bgArt();navigator.mediaSession.metadata=new MediaMetadata({title:title||'Aria',artist:'Aria',album:S.set.podShow||'Aria Live',artwork:a?[{src:a,sizes:'256x256',type:'image/png'}]:[]})}catch{}}
+function bgLock(on){
+  if(!('locks' in navigator))return;
+  if(on&&!BG.ac){BG.ac=new AbortController();
+    navigator.locks.request('aria-bg',{signal:BG.ac.signal},()=>new Promise(res=>{BG.release=res;BG.lock=true;bgInfo()})).catch(()=>{})}
+  else if(!on&&BG.ac){BG.ac.abort();if(BG.release)BG.release();BG.ac=null;BG.release=null;BG.lock=false}}
+function bgAudio(on){
+  if(on){if(!BG.au){BG.au=new Audio(bgWav());BG.au.loop=true}
+    if(BG.au.paused)BG.au.play().then(()=>{BG.audio=true;bgInfo()}).catch(()=>{BG.audio=false;bgInfo()})}
+  else if(BG.au&&!BG.au.paused){BG.au.pause();BG.audio=false}}
+function bgHandlers(on){
+  if(!('mediaSession' in navigator))return;const ms=navigator.mediaSession;
+  const set=(n,f)=>{try{ms.setActionHandler(n,on?f:null)}catch{}};
+  set('play',()=>{if(R.running&&R.paused)doResume();else if(!R.running)startShow()});
+  set('pause',()=>{if(R.running&&!R.paused)doPause()});
+  set('nexttrack',()=>skipTopic());set('stop',()=>stopShow());
+  set('enterpictureinpicture',S.set.bgAutoMini&&S.set.miniOn?()=>openMini():null)}
+function bgInfo(){const e=$('#bgInfo');if(!e)return;
+  if(!S.set.bgOn){e.textContent='';return}
+  if(!R.running){e.textContent=t('bg_idle');return}
+  const ok=v=>v?'✓':'✗';e.textContent=t('bg_info').replace('{a}',ok(BG.lock)).replace('{b}',ok(BG.audio)).replace('{c}',ok('mediaSession' in navigator))}
+function bgSync(){
+  const act=!!S.set.bgOn&&R.running;
+  bgLock(act);bgAudio(act);bgHandlers(act);
+  if('mediaSession' in navigator){try{navigator.mediaSession.playbackState=act?(R.paused?'paused':'playing'):'none';if(!act)navigator.mediaSession.metadata=null;else if(BG.topic)bgMeta(BG.topic)}catch{}}
+  bgInfo()}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&S.set.bgOn&&R.running){if(!BG.title0)BG.title0=document.title;document.title='🎙 '+(BG.topic||'Aria')}
+  else if(BG.title0){document.title=BG.title0;BG.title0=''}});
+
+/* Video-Bild-in-Bild (Fallback): Bühne wird in ein Video gezeichnet */
+let PIPERR='';
+const VP={on:false,canvas:null,ctx:null,video:null,tm:null,busy:false,css:''};
+function pipDiag(){const e=$('#pipInfo');if(!e)return;if(!S.set.miniOn){e.textContent='';return}
+  const ok=v=>v?'✓':'✗';let s=t('pip_diag').replace('{a}',ok('documentPictureInPicture' in window)).replace('{b}',ok(document.pictureInPictureEnabled&&HTMLCanvasElement.prototype.captureStream)).replace('{c}',ok(window.isSecureContext));
+  try{if(window.top!==window.self)s+=t('pip_embed')}catch{s+=t('pip_embed')}
+  if(PIPERR)s+=t('pip_err')+PIPERR;e.textContent=s}
+async function vpFrame(){
+  if(!VP.on||VP.busy)return;VP.busy=true;
+  try{
+    if(document.hidden)tick(performance.now());
+    const st=$('#stage'),W=VP.canvas.width,H=VP.canvas.height,c=st.cloneNode(true);
+    c.style.cssText+=';width:'+W+'px;height:'+H+'px;position:relative;border-radius:0;border:0';
+    c.querySelectorAll('.tick span').forEach(x=>x.style.animation='none');
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="width:'+W+'px;height:'+H+'px;background:#0b0d17;color:#eceefc;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif"><style><![CDATA['+VP.css+']]></style>'+new XMLSerializer().serializeToString(c)+'</div></foreignObject></svg>';
+    const url=svg.length>1200000?URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'})):'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+    const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error('render'));img.src=url});
+    VP.ctx.drawImage(img,0,0,W,H);if(url.startsWith('blob:'))URL.revokeObjectURL(url)}
+  catch(e){PIPERR=String(e&&e.message||e)}
+  VP.busy=false}
+async function openVideoPip(){
+  const c=document.createElement('canvas');c.width=960;c.height=540;VP.canvas=c;VP.ctx=c.getContext('2d');
+  VP.css=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n');VP.on=true;
+  try{
+    await vpFrame();try{c.toDataURL()}catch{throw new Error('SecurityError: canvas blocked')}
+    const v=document.createElement('video');v.muted=true;v.playsInline=true;v.srcObject=c.captureStream(10);
+    v.style.cssText='position:fixed;left:-9999px;top:0;width:2px;height:2px';document.body.appendChild(v);VP.video=v;
+    await v.play();VP.tm=WT.i(vpFrame,100);
+    v.addEventListener('leavepictureinpicture',closeVideoPip,{once:true});
+    await v.requestPictureInPicture()}
+  catch(e){closeVideoPip();throw e}
+  bgHandlers(true);$('#pipBtn').classList.add('on');PIPERR='';pipDiag()}
+function closeVideoPip(){
+  if(!VP.on)return;VP.on=false;WT.c(VP.tm);VP.tm=null;
+  try{if(document.pictureInPictureElement===VP.video)document.exitPictureInPicture()}catch{}
+  try{VP.video.srcObject.getTracks().forEach(x=>x.stop())}catch{}try{VP.video.remove()}catch{}
+  VP.video=null;$('#pipBtn').classList.remove('on');bgSync()}
+
+/* Menschlichkeit: Blick, Atmung, Zuhören, Gefühle, Sprache */
+const HU={gx:0,gy:0,jx:0,jy:0,next:0,tilt:0,turn:0,brow:0,nodAt:-9e9,nodY:0};
+function humStep(now,dt){
+  const on=S.set.humOn;let tx=0,ty=0,tilt=0,turn=0,brow=0;
+  if(on&&S.set.humGaze){
+    if(now>HU.next){HU.next=now+rnd(900,2600);const r=Math.random();
+      if(r<.62){HU.jx=rnd(-1.2,1.2);HU.jy=rnd(-1,1)}else if(r<.85){HU.jx=rnd(-5,5);HU.jy=rnd(-3,3)}else{HU.jx=rnd(-4,4);HU.jy=rnd(-4,-2)}}
+    tx=HU.jx;ty=HU.jy;
+    if(A.expr==='thinking'){tx=5;ty=-4}
+    if(A.speaking&&A.who==='co'&&S.set.coOn){tx=6.5;ty=0;turn=2.2}
+    if(R.answerWait){tx*=.3;ty*=.3}}
+  if(on&&S.set.humListen&&R.answerWait){tilt=3.2;brow=-2.2}
+  const k=f=>Math.min(1,dt*f);
+  HU.gx+=(tx-HU.gx)*k(14);HU.gy+=(ty-HU.gy)*k(14);HU.tilt+=(tilt-HU.tilt)*k(3);HU.turn+=(turn-HU.turn)*k(4);HU.brow+=(brow-HU.brow)*k(5);
+  const np=(now-HU.nodAt)/650;HU.nodY=np>=0&&np<1?Math.sin(np*Math.PI):0}
+function humNod(){if(!S.set.humOn||!S.set.humListen)return;const n=performance.now();if(n-HU.nodAt>1400)HU.nodAt=n}
+const SENT={
+ de:{pos:['freut','toll','super','großartig','erfolg','gewinn','rekord','glück','feier','gelungen','spannend','wunderbar','begeister'],neg:['tod','tote','krieg','unfall','opfer','verletzt','krise','angriff','verlust','katastrophe','trauer','absturz','anschlag','pleite','gestorben','leider','explosion','überschwemmung','erdbeben']},
+ tr:{pos:['sevin','harika','başarı','rekor','kazan','mutlu','muhteşem','kutla','güzel'],neg:['ölü','öldü','ölüm','savaş','kaza','kurban','yaralı','kriz','saldırı','kayıp','felaket','patlama','deprem','yangın','maalesef','üzücü']},
+ en:{pos:['great','success','happy','wonderful','celebrat','glad','amazing','record','victory','triumph'],neg:['dead(?![\\p{L}])','death','war(?![\\p{L}])','crash','victim','injur','crisis','attack','loss','disaster','grief','earthquake','unfortunately','tragic','kill','explosion','flood']}};
+const SENTRE={};
+function sentiment(txt,lang){if(!txt||!SENT[lang])return 0;
+  if(!SENTRE[lang]){const L=SENT[lang];SENTRE[lang]={pos:new RegExp('(^|[^\\p{L}])(?:'+L.pos.join('|')+')','iu'),neg:new RegExp('(^|[^\\p{L}])(?:'+L.neg.join('|')+')','iu')}}
+  return SENTRE[lang].neg.test(txt)?-1:SENTRE[lang].pos.test(txt)?1:0}
+function dayPart(){const hr=new Date().getHours();return hr<5?'night':hr<11?'morning':hr<17?'day':hr<22?'evening':'night'}
+function greetText(){const L=PH[S.set.lang];let g=pick(L.greet[S.set.greet]);
+  if(!(S.set.humOn&&S.set.humTalk))return g;
+  const tg=L.hum.tg[dayPart()];g=L.hum.tgRe.test(g)?g.replace(L.hum.tgRe,tg):tg+'! '+g;
+  const nm=(S.set.userName||'').trim();if(nm)g+=' '+pick(L.hum.nameHi).replace('{name}',nm);return g}
+function byeText(){const L=PH[S.set.lang];let b=pick(L.bye[S.set.greet]);if(S.set.humOn&&S.set.humTalk)b+=' '+L.hum.byeT[dayPart()];return b}
+function humMem(ans,lang){if(!S.set.humOn||!S.set.humTalk)return;const kw=kwWords(ans,lang);if(kw){R.mem.push({kw,i:R.idx});if(R.mem.length>6)R.mem.shift()}}
+function humCallback(set,quizTopic){
+  if(!(set.humOn&&set.humTalk)||quizTopic)return '';const c=R.mem.filter(m=>m.i!==R.idx);if(!c.length||Math.random()>.25)return '';
+  return pick(PH[set.lang].hum.callback).replace('{kw}',pick(c).kw)}
+
+/* Themes & Ambiente */
+const THEMES={neon:['#a855f7','#ff2bd6','#22e5ff'],sunset:['#ff7a18','#ff2d6f','#ffd166'],ocean:['#0ea5e9','#2563eb','#67e8f9'],emerald:['#10b981','#059669','#a7f3d0'],gold:['#d4a017','#8a6200','#ffe08a']};
+function applyTheme(){const c=THEMES[S.set.theme]||THEMES.neon,s=$('#stage').style;s.setProperty('--lt1',c[0]);s.setProperty('--lt2',c[1]);s.setProperty('--lt3',c[2])}
+function ambStop(){AMB.nodes.forEach(n=>{try{n.stop&&n.stop()}catch{}try{n.disconnect()}catch{}});AMB.nodes=[]}
+function ambBuild(){
+  const c=AMB.ctx,out=AMB.duck;ambStop();
+  if(S.set.ambStyle==='air'){
+    const len=c.sampleRate*3,buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);let b=0;
+    for(let i=0;i<len;i++){b=(b+.02*(Math.random()*2-1))/1.02;d[i]=b*3.5}
+    const src=c.createBufferSource();src.buffer=buf;src.loop=true;
+    const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=700;
+    const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.07;lg.gain.value=250;lfo.connect(lg);lg.connect(lp.frequency);
+    src.connect(lp);lp.connect(out);src.start();lfo.start();AMB.nodes.push(src,lfo,lp,lg)
+  }else{
+    [110,164.81,220,277.18].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain(),l=c.createBiquadFilter(),lfo=c.createOscillator(),lg=c.createGain();
+      o.type=i%2?'sine':'triangle';o.frequency.value=f;o.detune.value=(i-1.5)*6;g.gain.value=.12;l.type='lowpass';l.frequency.value=900;
+      lfo.frequency.value=.05+i*.03;lg.gain.value=.05;lfo.connect(lg);lg.connect(g.gain);
+      o.connect(l);l.connect(g);g.connect(out);o.start();lfo.start();AMB.nodes.push(o,lfo,g,l,lg)})
+  }
+  AMB.style=S.set.ambStyle}
+function ambSync(){
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  if(!S.set.ambient){if(AMB.master)AMB.master.gain.setTargetAtTime(0,AMB.ctx.currentTime,.3);return}
+  if(!AMB.ctx){AMB.ctx=new AC();AMB.master=AMB.ctx.createGain();AMB.duck=AMB.ctx.createGain();AMB.master.gain.value=0;AMB.duck.connect(AMB.master);AMB.master.connect(AMB.ctx.destination)}
+  if(AMB.ctx.state==='suspended')AMB.ctx.resume().catch(()=>{});
+  if(AMB.style!==S.set.ambStyle)ambBuild();
+  AMB.master.gain.setTargetAtTime(S.set.ambVol*.5,AMB.ctx.currentTime,.3)}
+['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(S.set.ambient)ambSync()},{once:true}));
+
+/* Start */
+load();syncUI();applyI18n();updateBadge();
+</script>
+</body>
+</html>
