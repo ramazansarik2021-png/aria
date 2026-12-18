@@ -90,6 +90,11 @@ body.cinema .logo{top:7%}
 .sfxGrid{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 hr.sep{border:0;border-top:1px solid var(--ln);margin:12px 0}
 
+.ytBox,.slide{position:absolute;left:2%;top:21%;width:30%;z-index:4;background:rgba(10,12,28,.94);border:1px solid #2b3160;border-radius:12px;font-size:clamp(10px,1.5cqw,16px)}
+.ytBox{overflow:hidden}.ytBox iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
+.slide{padding:.7em .9em}.slide[hidden],.ytBox[hidden]{display:none}
+.slide h3{margin:0 0 .45em;font-size:1.3em;background-image:linear-gradient(90deg,var(--cy),var(--mg));-webkit-background-clip:text;background-clip:text;color:transparent}
+.slide ul{margin:0;padding-left:1.1em}.slide li{margin:.25em 0;line-height:1.35}.slide .sn{opacity:.6;font-size:.8em;text-align:right;margin-top:.4em}
 .inter{position:absolute;left:50%;transform:translateX(-50%);bottom:14.5%;width:min(78%,760px);background:rgba(10,12,28,.94);border:1px solid #2b3160;border-radius:12px;padding:.45em .7em;z-index:5;font-size:clamp(10px,1.5cqw,16px)}
 .interHead{display:flex;gap:.6em;align-items:center;margin-bottom:.4em}
 .inter[hidden],.score[hidden]{display:none}
@@ -113,7 +118,7 @@ input[type=number]{width:100%;background:#0d1024;border:1px solid var(--ln);bord
     <button data-lang="de">DE</button><button data-lang="tr">TR</button><button data-lang="en">EN</button>
     <button id="mixBtn" data-i="mixShort" data-t="mix"></button>
     <button id="ttsBtn" data-i="ttsShort" data-t="ttsBtnTip"></button>
-    <button data-tog="coOn" data-i="coShort"></button><button data-tog="sfxOn" data-i="sfxShort"></button><button data-tog="brkOn" data-i="brkShort"></button><button data-tog="pollOn" data-i="pollShort"></button><button data-tog="scoreOn" data-i="scoreShort"></button><button data-tog="podOn" data-i="podShort"></button><button data-tog="humOn" data-i="humShort"></button><button data-tog="varOn" data-i="varShort"></button><button data-tog="gnOn" data-i="gnShort"></button><button data-tog="wikiOn" data-i="wikiShort"></button><button data-tog="bgOn" data-i="bgShort"></button><button id="pipBtn" data-i="pipShort" data-t="pipTip"></button>
+    <button data-tog="coOn" data-i="coShort"></button><button data-tog="sfxOn" data-i="sfxShort"></button><button data-tog="brkOn" data-i="brkShort"></button><button data-tog="pollOn" data-i="pollShort"></button><button data-tog="scoreOn" data-i="scoreShort"></button><button data-tog="podOn" data-i="podShort"></button><button data-tog="humOn" data-i="humShort"></button><button data-tog="varOn" data-i="varShort"></button><button data-tog="gnOn" data-i="gnShort"></button><button data-tog="wikiOn" data-i="wikiShort"></button><button data-tog="ytOn" data-i="ytShort"></button><button data-tog="bgOn" data-i="bgShort"></button><button id="pipBtn" data-i="pipShort" data-t="pipTip"></button>
     <button id="cinemaBtn" data-i="cinema"></button>
   </div>
 </header>
@@ -128,6 +133,7 @@ input[type=number]{width:100%;background:#0d1024;border:1px solid var(--ln);bord
     <div class="brkTop" id="brkTop" hidden><span class="brkLbl" id="brkLbl"></span><div class="tick" id="brkTick"><span id="brkText"></span></div></div>
     <div class="brkBan" id="brkBan" hidden><b id="brkBanLbl"></b><span id="brkBanTx"></span></div>
     <div class="score" id="score" hidden></div>
+    <div class="slide" id="slide" hidden></div><div class="ytBox" id="ytBox" hidden></div>
     <div class="inter" id="inter" hidden><div class="interHead"><span class="interTag" id="interTag"></span><div class="interQ" id="interQ"></div></div><div class="interOpts" id="interOpts"></div></div>
     <div class="cd" id="cd"><svg viewBox="0 0 44 44"><circle class="bg" cx="22" cy="22" r="19"/><circle class="fg" id="cdFg" cx="22" cy="22" r="19"/></svg><b id="cdNum"></b><small id="cdLbl"></small></div>
     <div class="lower nobar" id="lower"><div class="nameplate">Aria</div><div class="bar"><span class="tag" id="tTag"></span><div class="tick" id="tick"><span id="tText"></span></div></div></div>
@@ -277,6 +283,20 @@ input[type=number]{width:100%;background:#0d1024;border:1px solid var(--ln);bord
     <label class="chk"><input type="checkbox" data-s="quizInter"><span data-i="quizInter"></span></label>
     <div class="row"><button id="scoreReset" data-i="scoreReset"></button></div>
     <p class="hint" data-i="quiz_hint"></p>
+  </div></details>
+
+  <details class="sec"><summary data-i="sec_yt"></summary><div class="bd">
+    <label class="chk"><input type="checkbox" data-s="ytOn"><span data-i="ytOn"></span></label>
+    <p class="hint" data-i="yt_hint"></p>
+    <input type="url" id="ytUrl" data-ph="yt_url_ph"><div style="height:6px"></div>
+    <input type="text" id="ytTitle" data-ph="yt_title_ph" maxlength="120"><div style="height:6px"></div>
+    <textarea id="ytText" rows="5" data-ph="yt_text_ph"></textarea>
+    <label class="fld" data-i="ytMode"></label>
+    <select data-s="ytMode"><option value="news" data-i="ym_news"></option><option value="sum" data-i="ym_sum"></option><option value="pres" data-i="ym_pres"></option></select>
+    <label class="chk"><input type="checkbox" data-s="ytPres"><span data-i="ytPres"></span></label>
+    <label class="chk"><input type="checkbox" data-s="ytAi"><span data-i="ytAi"></span></label>
+    <label class="chk"><input type="checkbox" data-s="ytEmbed"><span data-i="ytEmbed"></span></label>
+    <div class="row"><button id="ytAdd" data-i="text_add"></button><button class="pri" id="ytNow" data-i="text_now"></button></div>
   </div></details>
 
   <details class="sec"><summary data-i="sec_wiki"></summary><div class="bd">
@@ -496,6 +516,18 @@ m_langSwitch:['Sprache erkannt:','Dil algılandı:','Language detected:'],
 m_confirmReset:['Alle Einstellungen, Feeds, Logo und Glossar löschen?','Tüm ayarlar, akışlar, logo ve sözlük silinsin mi?','Delete all settings, feeds, logo and glossary?'],
 m_noAudio:['Erst eine Audiodatei wählen.','Önce bir ses dosyası seçin.','Pick an audio file first.'],
 tagTopic:['Thema','Konu','Topic'],
+sec_yt:['YouTube-Video','YouTube videosu','YouTube video'],ytShort:['YouTube','YouTube','YouTube'],
+ytOn:['YouTube-Funktionen aktiv (Hauptschalter)','YouTube işlevleri etkin (ana anahtar)','YouTube features on (master switch)'],
+yt_hint:['YouTube gibt Webseiten das Transkript nicht frei. So geht es: Video öffnen, unter dem Video „Transkript anzeigen“, Text kopieren und unten einfügen. Aria fasst es zusammen, präsentiert es oder moderiert es als Nachricht.','YouTube transkripti web sitelerine vermez. Şöyle yapın: videoyu açın, videonun altında „Transkripti göster“, metni kopyalayıp aşağıya yapıştırın. Aria özetler, sunar veya haber olarak sunar.','YouTube does not give websites the transcript. Do this: open the video, click “Show transcript” below it, copy the text and paste it below. Aria summarizes it, presents it or hosts it as a news item.'],
+yt_url_ph:['YouTube-Link (optional)','YouTube bağlantısı (isteğe bağlı)','YouTube link (optional)'],yt_title_ph:['Titel (leer = automatisch)','Başlık (boş = otomatik)','Title (empty = automatic)'],
+yt_text_ph:['Transkript hier einfügen (Zeitangaben stören nicht)','Transkripti buraya yapıştırın (zaman damgaları sorun değil)','Paste the transcript here (timestamps are fine)'],
+ytMode:['Wie soll Aria das Video behandeln?','Aria videoyu nasıl ele almalı?','How should Aria treat the video?'],
+ym_news:['Als Nachricht (Thema moderieren)','Haber olarak (konuyu sun)','As a news item (host the topic)'],ym_sum:['Zusammenfassen','Özetle','Summarize'],ym_pres:['Als Präsentation (Folien)','Sunum olarak (slaytlar)','As a presentation (slides)'],
+ytPres:['Präsentationsmodus mit Folien erlauben','Slaytlı sunum moduna izin ver','Allow presentation mode with slides'],
+ytAi:['KI-Zusammenfassung nutzen, wenn ein API-Schlüssel eingetragen ist','API anahtarı varsa yapay zeka özetini kullan','Use AI summary when an API key is set'],
+ytEmbed:['Video im Studio einblenden (nur sicher über https, z. B. GitHub-Seite)','Videoyu stüdyoda göster (yalnızca https üzerinden güvenilir)','Show the video in the studio (reliable only via https)'],
+m_ytOff:['YouTube-Funktionen sind ausgeschaltet.','YouTube işlevleri kapalı.','YouTube features are switched off.'],m_ytEmpty:['Bitte Link oder Transkript eingeben.','Lütfen bağlantı veya transkript girin.','Please enter a link or transcript.'],
+m_ytAdded:['Video als Thema hinzugefügt.','Video konu olarak eklendi.','Video added as a topic.'],m_ytNoText:['Ohne Transkript kann Aria nur den Titel nennen.','Transkript olmadan Aria yalnızca başlığı söyleyebilir.','Without a transcript Aria can only mention the title.'],
 sec_wiki:['Wikipedia','Vikipedi','Wikipedia'],wikiShort:['Wikipedia','Vikipedi','Wikipedia'],
 wikiOn:['Wikipedia-Funktionen aktiv (Hauptschalter)','Vikipedi işlevleri etkin (ana anahtar)','Wikipedia features on (master switch)'],
 wiki_hint:['Wikipedia als Themenquelle, Hintergrundwissen zu Meldungen und Quizfragen mit echten Fakten. Aria nennt die Quelle; die Texte stehen unter CC BY-SA. Sie liest die Einleitung des Artikels in der gewählten Sprache.','Vikipedi\'yi konu kaynağı, haberlere arka plan bilgisi ve gerçek bilgilerle sınav soruları için kullanır. Aria kaynağı belirtir; metinler CC BY-SA lisanslıdır. Seçili dilde makalenin girişini okur.','Wikipedia as a topic source, background knowledge for news and quiz questions with real facts. Aria names the source; texts are CC BY-SA. She reads the article introduction in the chosen language.'],
@@ -640,6 +672,7 @@ de:{langName:'German',
   byeT:{morning:'Einen guten Start in den Tag!',day:'Noch einen schönen Tag!',evening:'Einen schönen Abend noch!',night:'Eine gute Nacht!'},
   nameHi:['Schön, dass du dabei bist, {name}!'],empPos:['Das freut mich zu hören.','Schön, dass du das so positiv siehst.'],empNeg:['Das kann ich gut nachvollziehen.','Ja, das ist wirklich ein ernstes Thema.'],
   nameAck:['Danke dir, {name}.','Gut gesagt, {name}.'],callback:['Übrigens, das passt zu dem, was du vorhin über „{kw}“ gesagt hast.','Das erinnert mich an deinen Gedanken von vorhin zu „{kw}“.'],laugh:['Haha,','Ha, ha,'],hes:['also,','na ja,','sagen wir so:']},
+ yt:{intro:['Heute aus YouTube: das Video „{title}“.','Ich habe ein Video mitgebracht: „{title}“.','Ein Blick auf ein YouTube-Video: „{title}“.'],presIntro:['Ich präsentiere euch „{title}“ in {n} Folien.','Hier die Präsentation zu „{title}“, {n} Folien lang.'],next:['Weiter zum nächsten Punkt.','Der nächste Punkt.','Kommen wir zum Nächsten.'],presEnd:['Das war die Präsentation.','Damit sind wir am Ende der Präsentation.'],slide:'Punkt'},
  wiki:{intro:['Heute aus Wikipedia: {title}.','Ein Blick ins Lexikon: {title}.','Aus der Wikipedia: {title}.'],src:['So steht es bei Wikipedia.','Das stammt aus der Wikipedia.'],ctx:['Zur Einordnung, laut Wikipedia: {fact}','Wissenswert dazu, laut Wikipedia: {fact}','Ein Hintergrund aus der Wikipedia: {fact}'],q:'Wissensfrage aus Wikipedia! Ergänze die Lücke: {s}'},
  podIntro:['Heute aus dem Podcast {src}: die Folge „{title}“.','Wir haben eine neue Podcast-Folge im Programm: „{title}“ von {src}.'],
  pod:{intro:['Willkommen bei {show}, Folge {n}: {title}. Ich bin Aria.'],intro2:['Willkommen bei {show}, Folge {n}. Ich bin Aria.'],outro:['Das war {show}, Folge {n}. Danke fürs Zuhören und bis zur nächsten Folge!'],introCh:'Intro',outroCh:'Outro',
@@ -672,6 +705,7 @@ tr:{langName:'Turkish',
   byeT:{morning:'Güne güzel başlayın!',day:'Günün geri kalanı güzel geçsin!',evening:'İyi akşamlar dilerim!',night:'İyi geceler, tatlı rüyalar!'},
   nameHi:['Aramızda olman çok güzel, {name}!'],empPos:['Bunu duymak beni sevindirdi.','Konuya bu kadar olumlu bakman güzel.'],empNeg:['Bunu çok iyi anlıyorum.','Evet, gerçekten ciddi bir konu.'],
   nameAck:['Sağ ol {name}.','Güzel söyledin {name}.'],callback:['Bu arada, bu az önce “{kw}” hakkında söylediklerinle de örtüşüyor.','Bu bana “{kw}” konusundaki düşüncelerini hatırlattı.'],laugh:['Haha,','Ha ha,'],hes:['yani,','şöyle diyelim:']},
+ yt:{intro:['Bugün YouTube\'dan: “{title}” videosu.','Getirdiğim bir video var: “{title}”.','Bir YouTube videosuna bakalım: “{title}”.'],presIntro:['“{title}” konusunu {n} slaytta sunuyorum.','İşte “{title}” sunumu, {n} slayt.'],next:['Sonraki noktaya geçelim.','Sıradaki nokta.','Sıradakine geçelim.'],presEnd:['Sunum bu kadardı.','Sunumun sonuna geldik.'],slide:'Nokta'},
  wiki:{intro:['Bugün Vikipedi\'den: {title}.','Ansiklopediye bir bakış: {title}.','Vikipedi\'den: {title}.'],src:['Vikipedi\'de böyle yazıyor.','Bu bilgi Vikipedi\'den.'],ctx:['Bağlam için, Vikipedi\'ye göre: {fact}','Bilinmesi gereken, Vikipedi\'ye göre: {fact}','Vikipedi\'den bir arka plan bilgisi: {fact}'],q:'Vikipedi\'den bilgi sorusu! Boşluğu doldurun: {s}'},
  podIntro:['Bugün {src} podcastinden: “{title}” bölümü.','Programda yeni bir podcast bölümü var: {src} yayınından “{title}”.'],
  pod:{intro:['{show} programına hoş geldiniz, {n}. bölüm: {title}. Ben Aria.'],intro2:['{show} programına hoş geldiniz, {n}. bölüm. Ben Aria.'],outro:['Bu, {show} programının {n}. bölümüydü. Dinlediğiniz için teşekkürler, bir sonraki bölümde görüşmek üzere!'],introCh:'Giriş',outroCh:'Kapanış',
@@ -704,6 +738,7 @@ en:{langName:'English',
   byeT:{morning:'Have a great start to your day!',day:'Enjoy the rest of your day!',evening:'Have a lovely evening!',night:'Good night and sleep well!'},
   nameHi:['Great to have you here, {name}!'],empPos:['I am glad to hear that.','Nice that you see it so positively.'],empNeg:['I can well understand that.','Yes, this really is a serious topic.'],
   nameAck:['Thanks, {name}.','Well said, {name}.'],callback:['By the way, that fits what you said earlier about “{kw}”.','That reminds me of your earlier thought on “{kw}”.'],laugh:['Haha,','Ha ha,'],hes:['well,','let us say,']},
+ yt:{intro:['Today from YouTube: the video “{title}”.','I brought a video along: “{title}”.','A look at a YouTube video: “{title}”.'],presIntro:['I present “{title}” in {n} slides.','Here is the presentation on “{title}”, {n} slides long.'],next:['On to the next point.','The next point.','Let us move on.'],presEnd:['That was the presentation.','That brings us to the end of the presentation.'],slide:'Point'},
  wiki:{intro:['Today from Wikipedia: {title}.','A look into the encyclopedia: {title}.','From Wikipedia: {title}.'],src:['That is what Wikipedia says.','This comes from Wikipedia.'],ctx:['For context, according to Wikipedia: {fact}','Worth knowing, according to Wikipedia: {fact}','Some background from Wikipedia: {fact}'],q:'Knowledge question from Wikipedia! Fill in the gap: {s}'},
  podIntro:['Today from the podcast {src}: the episode “{title}”.','We have a new podcast episode on the program: “{title}” from {src}.'],
  pod:{intro:['Welcome to {show}, episode {n}: {title}. I am Aria.'],intro2:['Welcome to {show}, episode {n}. I am Aria.'],outro:['That was {show}, episode {n}. Thanks for listening, and see you next episode!'],introCh:'Intro',outroCh:'Outro',
@@ -775,7 +810,7 @@ en:[{title:'Cities expand bike lanes to ease traffic',text:'Several cities are p
 const DEF={lang:'de',mix:false,reactMs:1500,voice:{de:'',tr:'',en:''},pitch:1.05,rate:1,natural:true,autoTrans:true,mic:true,
  talk:'podcast',greet:'casual',len:'short',greetNew:true,stepSummary:true,stepQuestion:true,stepReact:true,stepClosing:true,auto:true,loop:true,countdown:5,closing:'C',
  filter:'',glossary:'',apiKey:'',apiModel:'gpt-4o-mini',logoText:'ARIA TV',showLower:true,showCaps:true,cat:'all',feedId:'',theme:'neon',ambient:false,ambStyle:'pad',ambVol:.3,
- varOn:true,varFill:40,gnOn:true,gnQuery:'',gnWhen:'any',wikiOn:true,wikiCtx:true,wikiQuiz:true,wikiQuery:'',humOn:true,humGaze:true,humBreath:true,humListen:true,humProsody:true,humTalk:true,userName:'',
+ varOn:true,varFill:40,gnOn:true,gnQuery:'',gnWhen:'any',ytOn:true,ytMode:'sum',ytPres:true,ytEmbed:false,ytAi:true,wikiOn:true,wikiCtx:true,wikiQuiz:true,wikiQuery:'',humOn:true,humGaze:true,humBreath:true,humListen:true,humProsody:true,humTalk:true,userName:'',
  bgOn:true,bgAutoMini:false,podOn:false,podFeedOn:true,podSnippet:45,podStart:0,podEp:true,podShow:'Aria Talk',podTitle:'',podNum:1,
  miniOn:true,pollOn:false,pollEvery:1,pollSec:15,scoreOn:true,quizBtns:true,quizInter:false,score:{pts:0,right:0,total:0,streak:0,best:0},
  avOn:true,avHair:'brown',avStyle:'long',avPhones:'violet',avOutfit:'dark',
@@ -939,11 +974,11 @@ function updateLogo(){const l=$('#logo');l.textContent='';
   else{l.style.background='';l.textContent=S.set.logoText||''}
   l.style.display=(S.logoImg||S.set.logoText)?'flex':'none'}
 function showTicker(tp){bgMeta(tp.title);
-  $('#tTag').textContent=tp.src==='audio'?t('tagAudio'):tp.src==='text'?t('tagText'):tp.src==='podcast'?t('tagPodcast'):(tp.feedName||t('tagTopic'));
+  $('#tTag').textContent=tp.src==='yt'?(tp.feedName&&tp.feedName!=='YouTube'?'YouTube · '+tp.feedName:'YouTube'):tp.src==='audio'?t('tagAudio'):tp.src==='text'?t('tagText'):tp.src==='podcast'?t('tagPodcast'):(tp.feedName||t('tagTopic'));
   const tx=$('#tText'),tk=$('#tick');tx.textContent=tp.title;tk.classList.remove('scroll');
   requestAnimationFrame(()=>{if(tx.scrollWidth>tk.clientWidth){tk.style.setProperty('--d',Math.max(8,tx.scrollWidth/80)+'s');tk.classList.add('scroll')}});
-  $('#lower').classList.toggle('nobar',!S.set.showLower)}
-function hideTicker(){$('#lower').classList.add('nobar')}
+  $('#lower').classList.toggle('nobar',!S.set.showLower);ytBoxSync(tp)}
+function hideTicker(){$('#lower').classList.add('nobar');ytHide()}
 let capTm;
 function setCaption(txt){const c=$('#caps');clearTimeout(capTm);if(txt&&S.set.showCaps){c.textContent=txt;c.classList.add('show')}else capTm=setTimeout(()=>c.classList.remove('show'),1200)}
 function cdUpdate(rem,total,label){const cd=$('#cd');cd.classList.add('show');
@@ -956,7 +991,7 @@ function updateTransport(){
 function renderTopics(){const ul=$('#topicList');ul.textContent='';
   if(!R.topics.length){const li=document.createElement('li');li.textContent=t('topics_empty');li.style.color='var(--mu)';li.style.cursor='default';ul.appendChild(li);return}
   R.topics.forEach((tp,i)=>{const li=document.createElement('li');if(i===R.idx&&R.running)li.className='cur';
-    const s=document.createElement('span');s.textContent=(tp.src==='audio'?'🎧 ':tp.src==='text'?'✏️ ':tp.src==='wiki'?'📖 ':topicSrc(tp)==='podcast'?'🎙 ':'')+tp.title;li.appendChild(s);li.onclick=()=>jumpTo(i);ul.appendChild(li)})}
+    const s=document.createElement('span');s.textContent=(tp.src==='audio'?'🎧 ':tp.src==='text'?'✏️ ':tp.src==='wiki'?'📖 ':tp.src==='yt'?'▶️ ':topicSrc(tp)==='podcast'?'🎙 ':'')+tp.title;li.appendChild(s);li.onclick=()=>jumpTo(i);ul.appendChild(li)})}
 
 /* ============================== Sprache erkennen ============================== */
 function detectLang(text,fallback){
@@ -1143,6 +1178,7 @@ async function translateText(ctx,text,from,to){
   return out.join('')}
 function splitSentences(s){s=(s||'').replace(/\s+/g,' ').trim();if(!s)return[];return(s.replace(/(\d)\.(\d)/g,'$1§$2').match(/[^.!?]+[.!?]+/g)||[s]).map(x=>x.replace(/§/g,'.').trim()).filter(Boolean)}
 async function prepareTopic(ctx,raw,lang){
+  if(raw.src==='yt'&&S.set.ytOn)return await prepareYt(ctx,raw,lang);
   const base={title:raw.title,text:raw.text||'',src:topicSrc(raw),feedName:raw.feedName||'',lang,audio:raw.audio||'',link:raw.link||''};
   if(!S.set.autoTrans||!raw.lang||raw.lang===lang)return base;
   raw._tr=raw._tr||{};const ck=lang+S.set.len;if(raw._tr[ck])return{...raw._tr[ck],src:topicSrc(raw)};
@@ -1157,8 +1193,8 @@ const kwWords=(s,lang,preferCap)=>{const w=(s||'').match(/[A-Za-zÀ-ÿĞğŞşİ
 function tpl(kind,d){const L=PH[d.lang],st=S.set.talk==='debate'?'debate':'podcast';
   switch(kind){
   case'summary':{const title=(d.t.title||'').replace(/[.!?\s]+$/,'');const long=S.set.len==='long';
-    const sents=splitSentences(d.t.text).filter(s=>s.length>25&&s.toLowerCase()!==title.toLowerCase()).slice(0,long?4:1);
-    const intro=pick(d.t.src==='wiki'?L.wiki.intro:d.t.src==='audio'?L.audioIntro:d.t.src==='podcast'?L.podIntro:L.intro[S.set.talk]||L.intro.podcast).replace('{title}',title).replace('{src}',d.t.feedName||'');
+    const sents=splitSentences(d.t.text).filter(s=>s.length>25&&s.toLowerCase()!==title.toLowerCase()).slice(0,d.t.src==='yt'?(long?6:3):(long?4:1));
+    const intro=pick(d.t.src==='yt'?L.yt.intro:d.t.src==='wiki'?L.wiki.intro:d.t.src==='audio'?L.audioIntro:d.t.src==='podcast'?L.podIntro:L.intro[S.set.talk]||L.intro.podcast).replace('{title}',title).replace('{src}',d.t.feedName||'');
     const out=[intro];sents.forEach((s,i)=>out.push((S.set.varOn?pick(L.conn):L.conn[i%L.conn.length])+' '+s));
     if(long&&d.t.feedName&&d.t.src==='rss')out.push(L.src.replace('{src}',d.t.feedName));if(d.t.src==='wiki')out.push(pick(L.wiki.src));return out.join(' ')}
   case'question':return pick(L.q[st]);
@@ -1289,6 +1325,92 @@ async function wkQuizFor(ctx,tp,lang){
   if(!w)return null;const q=wkQuiz(w.text,w.title,lang);if(!q||!q.display.includes('___'))return null;
   const qt={title:w.title,text:w.text};q.opts=makeOptions(q,qt,lang);q.wiki=w;return q}
 
+/* ============================== YouTube ============================== */
+const YT={cur:null,shown:''};
+function ytId(u){const m=(u||'').trim().match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/))([A-Za-z0-9_-]{11})/);return m?m[1]:''}
+async function ytMeta(id){try{const j=JSON.parse(await fetchText('https://noembed.com/embed?url='+encodeURIComponent('https://www.youtube.com/watch?v='+id),5000));return{title:j.title||'',author:j.author_name||''}}catch{return{title:'',author:''}}}
+function ytClean(s){
+  const lines=(s||'').split(/\r?\n/).map(l=>l.replace(/^\s*(\d{1,2}:)?\d{1,2}:\d{2}\s*/,'').replace(/\s+/g,' ').trim()).filter(Boolean);
+  if(!lines.length)return'';
+  const end=x=>/[.!?…]["”’)]?$/.test(x),cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
+  let t;
+  if(lines.length>2){const out=[];let cur='';
+    for(const l of lines){cur=cur?cur+' '+l:l;if(cur.split(' ').length>=14||end(l)){out.push(cap(end(cur)?cur:cur.replace(/[,;:]+$/,'')+'.'));cur=''}}
+    if(cur)out.push(cap(end(cur)?cur:cur.replace(/[,;:]+$/,'')+'.'));t=out.join(' ')}
+  else{t=lines.join(' ');if((t.match(/[.!?]/g)||[]).length<t.length/350){const w=t.split(' '),out=[];for(let i=0;i<w.length;i+=22)out.push(cap(w.slice(i,i+22).join(' ').replace(/[,;:]+$/,'')+'.'));t=out.join(' ')}}
+  return t.slice(0,60000)}
+function exSummary(text,lang,n){
+  let sents=splitSentences(text).filter(s=>s.length>=30&&s.length<=360);if(sents.length<=n)return sents;
+  const freq=new Map();(text.toLowerCase().match(/[\p{L}\d]{4,}/gu)||[]).forEach(w=>{if(!LEX[lang].includes(w))freq.set(w,(freq.get(w)||0)+1)});
+  const sc=sents.map((s,i)=>{const ws=s.toLowerCase().match(/[\p{L}\d]{4,}/gu)||[];let v=0;ws.forEach(w=>v+=freq.get(w)||0);return{i,s,v:v/Math.sqrt(ws.length||1)}});
+  const top=sc.slice().sort((a,b)=>b.v-a.v).slice(0,n).sort((a,b)=>a.i-b.i);return top.map(x=>x.s)}
+async function ytLlm(ctx,sys,user,max){
+  const r=await guard(ctx,fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+S.set.apiKey},
+    body:JSON.stringify({model:S.set.apiModel,temperature:.3,max_tokens:max,messages:[{role:'system',content:sys},{role:'user',content:user}]})}));
+  if(!r.ok)throw new Error('openai '+r.status);const j=await r.json();return(j.choices&&j.choices[0]&&j.choices[0].message.content||'').trim()}
+const ytAiOk=()=>!!(S.set.ytAi&&S.set.apiKey);
+async function ytSummary(ctx,raw,lang,n){
+  const key=lang+n+(ytAiOk()?'a':'e');raw._sum=raw._sum||{};if(raw._sum[key])return raw._sum[key];
+  let out=null;
+  if(ytAiOk()&&raw.full){try{const x=await ytLlm(ctx,`You summarize video transcripts for a TV host. Reply ONLY in ${PH[lang].langName}. Write ${n} plain spoken sentences, no markdown, no lists, no emojis. Never invent facts that are not in the transcript.`,'Title: '+raw.title+'\n\nTranscript:\n'+raw.full.slice(0,14000),500);if(x)out={text:x,done:true}}catch(e){if(e===CANCEL||e===SKIP||ctx.abort)throw e;toastOnce('m_aiErr')}}
+  if(!out)out={text:exSummary(raw.full,raw.lang||lang,n).join(' '),done:false};
+  raw._sum[key]=out;return out}
+const ytModeOf=raw=>(raw.mode==='pres'&&!S.set.ytPres)?'sum':(raw.mode||'sum');
+async function prepareYt(ctx,raw,lang){
+  const mode=ytModeOf(raw),long=S.set.len==='long',key=lang+mode+long+ytAiOk();raw._pp=raw._pp||{};if(raw._pp[key])return{...raw._pp[key]};
+  const base={title:raw.title,text:'',src:'yt',feedName:raw.feedName||'YouTube',lang,audio:'',link:raw.link||'',yt:raw.yt,mode};
+  let sum;
+  if(!raw.full)sum={text:'',done:true};
+  else if(mode==='news')sum={text:splitSentences(raw.full).filter(s=>s.length>25).slice(0,long?4:2).join(' ')||raw.full.slice(0,300),done:false};
+  else sum=await ytSummary(ctx,raw,lang,mode==='pres'?6:(long?6:3));
+  if(!sum.done&&raw.lang&&raw.lang!==lang&&S.set.autoTrans){
+    try{base.title=await translateText(ctx,raw.title,raw.lang,lang);base.text=await translateText(ctx,sum.text.slice(0,1500),raw.lang,lang)}
+    catch(e){if(e===CANCEL||e===SKIP||ctx.abort)throw e;toastOnce('m_trErr');base.text=sum.text}}
+  else base.text=sum.text;
+  raw._pp[key]={...base};return base}
+
+/* Präsentation */
+async function ytSlides(ctx,tp,raw){
+  const lang=S.set.lang,L=PH[lang].yt,key='s'+lang+ytAiOk();raw._sl=raw._sl||{};if(raw._sl[key])return raw._sl[key];let slides=[];
+  if(ytAiOk()&&raw.full){try{
+    const x=await ytLlm(ctx,`You build a short slide presentation from a video transcript. Reply ONLY with JSON: {"slides":[{"h":"short heading","b":["bullet","bullet"],"say":"1-2 spoken sentences"}]} with 4 to 6 slides. Language of all texts: ${PH[lang].langName}. Never invent facts that are not in the transcript. No markdown.`,'Title: '+raw.title+'\n\nTranscript:\n'+raw.full.slice(0,14000),900);
+    const j=JSON.parse(x.replace(/^```(?:json)?|```$/g,'').trim());
+    slides=(j.slides||[]).filter(s=>s&&s.h&&s.say).slice(0,6).map(s=>({h:String(s.h).slice(0,70),b:(Array.isArray(s.b)?s.b:[]).map(b=>String(b).slice(0,120)).slice(0,4),say:String(s.say)}))
+  }catch(e){if(e===CANCEL||e===SKIP||ctx.abort)throw e;toastOnce('m_aiErr')}}
+  if(!slides.length){const sents=splitSentences(tp.text).filter(s=>s.length>25).slice(0,6);
+    slides=sents.map((s,i)=>{const k=kwWords(s,lang,true);return{h:k?k[0].toUpperCase()+k.slice(1):L.slide+' '+(i+1),b:[s.length>140?s.slice(0,137).replace(/\s+\S*$/,'')+'…':s],say:s}})}
+  raw._sl[key]=slides;return slides}
+function showSlide(s,i,n){const el=$('#slide');el.textContent='';const h3=document.createElement('h3');h3.textContent=s.h;el.appendChild(h3);
+  if(s.b&&s.b.length){const ul=document.createElement('ul');s.b.forEach(b=>{const li=document.createElement('li');li.textContent=b;ul.appendChild(li)});el.appendChild(ul)}
+  const c=document.createElement('div');c.className='sn';c.textContent=i+' / '+n;el.appendChild(c);el.hidden=false;ytHideBox()}
+function hideSlide(){const el=$('#slide');if(el)el.hidden=true;ytApply()}
+async function runSlides(ctx,tp,raw){
+  const lang=S.set.lang,L=PH[lang].yt,slides=await ytSlides(ctx,tp,raw);
+  if(!slides.length){setExpr('friendly',2500);await say(ctx,await gen(ctx,'summary',{t:tp,lang}),{filler:true});return}
+  setExpr('friendly',2500);await say(ctx,pick(L.presIntro).replace('{title}',tp.title).replace('{n}',slides.length));
+  try{for(let i=0;i<slides.length;i++){showSlide(slides[i],i+1,slides.length);await say(ctx,(i?pick(L.next)+' ':'')+slides[i].say,{expr:i%2?'thinking':'friendly'})}}
+  finally{hideSlide()}
+  await say(ctx,pick(L.presEnd))}
+
+/* Video einblenden */
+function ytHideBox(){const b=$('#ytBox');if(b){b.hidden=true;b.textContent='';YT.shown=''}}
+function ytHide(){ytHideBox();const s=$('#slide');if(s)s.hidden=true;YT.cur=null}
+function ytBoxSync(tp){YT.cur=tp;ytApply()}
+function ytApply(){const b=$('#ytBox');if(!b)return;const tp=YT.cur,id=(tp&&tp.src==='yt'&&tp.yt)||'';
+  if(!(S.set.ytOn&&S.set.ytEmbed&&id&&$('#slide').hidden)){ytHideBox();return}
+  if(YT.shown!==id){b.textContent='';const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+id+'?rel=0';f.allow='encrypted-media; picture-in-picture';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';b.appendChild(f);YT.shown=id}
+  b.hidden=false}
+async function addYt(now){
+  if(!S.set.ytOn){toast(t('m_ytOff'));return}
+  const url=$('#ytUrl').value.trim(),id=ytId(url),full=ytClean($('#ytText').value);let title=$('#ytTitle').value.trim(),author='';
+  if(!id&&!full)return toast(t('m_ytEmpty'));
+  if(id&&!title){const m=await ytMeta(id);title=m.title;author=m.author}
+  if(!title)title=full?((splitSentences(full)[0]||full).slice(0,70).replace(/\s+\S*$/,'')+'…'):'YouTube';
+  const lang=detectLang(full+' '+title,S.set.lang);
+  R.topics.push({title,text:'',full,src:'yt',feedName:author||'YouTube',lang,link:id?'https://www.youtube.com/watch?v='+id:'',yt:id,mode:S.set.ytMode});
+  const idx=R.topics.length-1;renderTopics();$('#ytUrl').value='';$('#ytTitle').value='';$('#ytText').value='';
+  toast(t(full?'m_ytAdded':'m_ytNoText'),full?1800:4000);if(now)jumpTo(idx)}
+
 /* ============================== Moderationsablauf ============================== */
 async function doTopic(ctx,raw){
   R.pending=null;const set=S.set;const quizTopic=set.talk==='quiz'||(set.quizInter&&(++R.quizN)%3===0);
@@ -1300,7 +1422,7 @@ async function doTopic(ctx,raw){
   const canWait=!set.auto||set.stepClosing,waitSec=set.auto?set.countdown:Infinity;
   const wait=()=>canWait?awaitAnswer(ctx,waitSec):Promise.resolve(null);
   const relang=async()=>{if(tp.lang!==set.lang){tp=await prepareTopic(ctx,raw,set.lang);showTicker(tp)}};
-  if(set.stepSummary){setExpr('friendly',2500);await say(ctx,await gen(ctx,'summary',d()),{filler:true})}else await sleep(ctx,500);
+  if(set.stepSummary){if(set.ytOn&&tp.src==='yt'&&tp.mode==='pres'&&set.ytPres)await runSlides(ctx,tp,raw);else{setExpr('friendly',2500);await say(ctx,await gen(ctx,'summary',d()),{filler:true})}}else await sleep(ctx,500);
   if(set.wikiOn&&set.wikiCtx&&tp.src!=='wiki'&&tp.src!=='audio'){const w=await wkContext(ctx,tp,set.lang);if(w){wkTicker(tp,w);await say(ctx,pick(PH[set.lang].wiki.ctx).replace('{fact}',wkFact(w.text)),{expr:'thinking'})}}
   if(set.podOn&&set.podFeedOn&&tp.src==='podcast'&&tp.audio)await playClip(ctx,tp);
   if(set.coOn&&set.coComment&&set.stepSummary)await say(ctx,await gen(ctx,'coComment',d()),{who:'co'});
@@ -1428,6 +1550,7 @@ $('#catSel').onchange=e=>{S.set.cat=e.target.value;save();renderFeedSelectors()}
 $('#feedSel').onchange=e=>{S.set.feedId=e.target.value;save()};
 $('#voiceSel').onchange=e=>{S.set.voice[S.set.lang]=e.target.value;save()};
 $('#gnGo').onclick=()=>{if(!S.set.gnOn){toast(t('m_gnOff'));return}if(!(S.set.gnQuery||'').trim()){toast(t('m_gnQuery'));return}S.set.feedId='gn-search';S.set.cat='all';save();renderFeedSelectors();loadAndStart()};
+$('#ytAdd').onclick=()=>addYt(false);$('#ytNow').onclick=()=>addYt(true);
 $('#wikiGo').onclick=()=>wkLoad('search');$('#wikiRnd').onclick=()=>wkLoad('random');$('#wikiTfa').onclick=()=>wkLoad('tfa');
 $('#loadBtn').onclick=loadAndStart;$('#startBtn').onclick=startShow;$('#pauseBtn').onclick=togglePause;$('#nextBtn').onclick=skipTopic;$('#stopBtn').onclick=stopShow;
 $('#cPause').onclick=togglePause;$('#cNext').onclick=skipTopic;$('#cExit').onclick=()=>toggleCinema(false);
@@ -1597,7 +1720,7 @@ function applyCoHost(){
   const on=!!S.set.coOn;CO.el.style.display=on?'':'none';$('#av').setAttribute('transform','translate('+(on?95:200)+' 0)');
   [...W.c,...W.m].forEach(c=>c.setAttribute('cx',on?295:400));$('#coName').textContent=S.set.coName||'Deniz'}
 function applyMini(){const b=$('#pipBtn');if(b)b.hidden=!S.set.miniOn;if(!S.set.miniOn&&(PIP.win||VP.on))closeMini();pipDiag()}
-function applyFeatures(){applyAvatar();applyCoHost();updateBreaking();updateScore();applyMini();updateEpInfo();bgSync()}
+function applyFeatures(){ytApply();applyAvatar();applyCoHost();updateBreaking();updateScore();applyMini();updateEpInfo();bgSync()}
 $$('[data-tog]').forEach(b=>b.onclick=()=>{const k=b.dataset.tog;S.set[k]=!S.set[k];save();syncUI();if(k==='gnOn')renderFeedSelectors();
   if(k==='brkOn'){BRK.sig='';loadBreaking(true)}if(k==='sfxOn'&&S.set.sfxOn)playSfx('ding')});
 
